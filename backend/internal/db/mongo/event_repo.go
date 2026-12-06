@@ -59,3 +59,29 @@ func (r *EventRepository) UpdateStoryID(eventID string, storyID string) error {
 	)
 	return err
 }
+
+// Update the whole event instead of just one story ID
+func (r *EventRepository) Update(event models.Event) error {
+	result, err := r.collection.UpdateOne(
+		context.Background(),
+		bson.M{"event_id": event.EventID},
+		bson.M{
+			"$set": bson.M{
+				"story_id":  event.StoryID,
+				"summary":   event.Summary,
+				"entities":  event.Entities,
+				"sentiment": event.Sentiment,
+				"timestamp": event.Timestamp,
+			},
+		},
+	)
+	if err != nil {
+		return err
+	}
+
+	if result.MatchedCount == 0 {
+		return mongo.ErrNoDocuments
+	}
+
+	return nil
+}

@@ -3,6 +3,7 @@ package processing
 import (
 	"context"
 	"errors"
+	"strings"
 	"time"
 
 	"PrasadNaik1310/archer/internal/db/mongo"
@@ -112,7 +113,20 @@ func (p *Pipeline) ProcessArticle(article string) error {
 				return err
 			}
 		} else {
-			if err := p.eventRepo.UpdateStoryID(eventID, storyID); err != nil {
+			existingEvent, err := p.eventRepo.GetByID(eventID)
+			if err != nil {
+				return err
+			}
+
+			event.Summary = mergeSummaries(existingEvent.Summary, chunk.Summary, 5)
+			event.Entities = mergeEntities(existingEvent.Entities, chunk.Entities)
+			event.Sentiment = mergeSentiment(existingEvent.Sentiment, chunk.Sentiment)
+
+			if existingEvent.Timestamp > event.Timestamp {
+				event.Timestamp = existingEvent.Timestamp
+			}
+
+			if err := p.eventRepo.Update(event); err != nil {
 				return err
 			}
 		}
@@ -235,6 +249,58 @@ func mergeEntities(base []string, extra []string) []string {
 	return merged
 }
 
+func mergeSummaries(existing, incoming string, limit int) string {
+	summaries := make([]string, 0)
+	seen := make(map[string]struct{})
+
+	for _, summary := range strings.Split(existing+"\n"+incoming, "\n") {
+		summary = strings.TrimSpace(summary)
+
+		if summary == "" {
+			continue
+		}
+
+		if _, exists := seen[summary]; exists {
+			continue
+		}
+
+		seen[summary] = struct{}{}
+		summaries = append(summaries, summary)
+	}
+
+	if limit > 0 && len(summaries) > limit {
+		summaries = summaries[len(summaries)-limit:]
+	}
+
+	return strings.Join(summaries, "\n")
+}
+
+func mergeSentiment(existing, incoming string) string {
+	existing = strings.ToLower(strings.TrimSpace(existing))
+	incoming = strings.ToLower(strings.TrimSpace(incoming))
+
+	if existing == "" {
+		return incoming
+	}
+
+	if incoming == "" {
+		return existing
+	}
+
+	if existing == incoming {
+		return existing
+	}
+
+	if existing == "neutral" {
+		return incoming
+	}
+
+	if incoming == "neutral" {
+		return existing
+	}
+
+	return "mixed"
+}
 func toFloat32Slice(values []float64) []float32 {
 	result := make([]float32, len(values))
 	for i, v := range values {
