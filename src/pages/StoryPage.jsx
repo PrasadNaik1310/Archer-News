@@ -5,7 +5,7 @@ import { GraphView } from '../graph/GraphView';
 import { TimelineView } from '../components/timeline/TimelineView';
 import { ArrowLeft, Sparkles, Search, Command, X } from 'lucide-react';
 
-const CATEGORY_KEYWORDS = {
+{/*const CATEGORY_KEYWORDS = {
   'cat-corporate': ['governance', 'board', 'fraud', 'esg', 'audit', 'adani', 'sebi'],
   'cat-markets': ['market', 'shares', 'stocks', 'ipo', 'finance', 'hindenburg', 'investor'],
   'cat-tech': ['ai', 'chip', 'semiconductor', 'iphone', 'apple', 'cyber', 'software'],
@@ -14,8 +14,7 @@ const CATEGORY_KEYWORDS = {
   'cat-health': ['biotech', 'pharma', 'fda', 'health', 'vaccine', 'clinical'],
   'cat-consumer': ['retail', 'consumer', 'e-commerce', 'shopping', 'brand'],
   'cat-media': ['media', 'streaming', 'social', 'entertainment', 'content'],
-};
-
+}; */}{/*
 const scoreStoryForCategory = (story, categoryId) => {
   const keywords = CATEGORY_KEYWORDS[categoryId] || [];
   if (!keywords.length) {
@@ -36,7 +35,7 @@ const scoreStoryForCategory = (story, categoryId) => {
   });
 
   return score;
-};
+};*/} // Removing the keywords and scoring logic, since we now rely on the API(mock data for now) to provide the most relevant story for a given category.
 /*
 const stringHash = (value) => {
   let hash = 0;
@@ -176,32 +175,35 @@ export const StoryPage = () => {
   // 🔥 LOGIC UPDATE: Filter stories by category so we load the right specific root graph
   useEffect(() => {
   if (
-    activeCategoryId &&
-    stories &&
-    stories.length > 0 &&
-    !activeStoryId
+    !activeCategoryId ||
+    activeStoryId ||
+    loading ||
+    !Array.isArray(stories) ||
+    stories.length === 0
   ) {
-    const ranked = stories
-      .map((storyItem) => ({
-        story: storyItem,
-        score: scoreStoryForCategory(storyItem, activeCategoryId),
-      }))
-      .filter((item) => item.score > 0)
-      .sort((a, b) => b.score - a.score);
-
-    // Don't display an unrelated story as a fallback.
-    if (ranked.length > 0) {
-      loadStoryById(ranked[0].story.story_id);
-    }
+    return;
   }
-}, [stories, activeCategoryId, activeStoryId, loadStoryById]);
+
+  const matchingStories = stories.filter(
+    (story) => story.category_id === activeCategoryId
+  );
+
+  if (matchingStories.length > 0) {
+    loadStoryById(matchingStories[0].story_id);
+  }
+}, [
+  stories,
+  activeCategoryId,
+  activeStoryId,
+  loading,
+  loadStoryById
+]);
 const hasCategoryMatch = activeCategoryId
   ? stories.some(
-      (story) =>
-        scoreStoryForCategory(story, activeCategoryId) > 0
+      (story) => story.category_id === activeCategoryId
     )
   : false;
-  const handleCloseModal = () => {
+    const handleCloseModal = () => {
     useStoryStore.setState({ activeLeafId: null, selectedDate: null, selectedArticle: null });
   };
 

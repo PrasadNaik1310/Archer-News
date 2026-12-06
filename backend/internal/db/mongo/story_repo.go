@@ -56,13 +56,16 @@ func (r *StoryRepository) GetAll() ([]models.Story, error) {
 // Update updates a story document in MongoDB
 func (r *StoryRepository) Update(ctx context.Context, id string, story *models.Story) error {
 	filter := bson.M{"story_id": id}
+
 	update := bson.M{
 		"$set": bson.M{
-			"title":      story.Title,
-			"entities":   story.Entities,
-			"updated_at": time.Now(),
+			"title":       story.Title,
+			"entities":    story.Entities,
+			"category_id": story.CategoryID,
+			"updated_at":  time.Now(),
 		},
 	}
+
 	_, err := r.collection.UpdateOne(ctx, filter, update)
 	return err
 }

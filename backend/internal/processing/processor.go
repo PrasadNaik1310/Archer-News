@@ -41,7 +41,7 @@ func (p *Processor) ProcessArticle(text string, metadata models.ArticleMetadata)
 			Entities:    entities,
 			Sentiment:   sentiment,
 			EmbeddingID: embeddingID,
-			Timestamp:   time.Now().Unix(),
+			Timestamp:   articleTimestamp(metadata.PublishedAt),
 			Title:       metadata.Title,
 			Publisher:   metadata.Publisher,
 			SourceURL:   metadata.SourceURL,
@@ -52,4 +52,11 @@ func (p *Processor) ProcessArticle(text string, metadata models.ArticleMetadata)
 	}
 
 	return result
+}
+
+func articleTimestamp(publishedAt int64) int64 {
+	if publishedAt > 0 {
+		return publishedAt
+	}
+	return time.Now().Unix()
 }

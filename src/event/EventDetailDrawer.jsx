@@ -111,7 +111,7 @@ export const EventDetailDrawer = () => {
               </section>
 
               {/* Sources / Verification */}
-              <div className="pt-8 mt-8 border-t border-white/5">
+              {/*<div className="pt-8 mt-8 border-t border-white/5">
                 <div className="p-4 rounded-xl bg-white/5 border border-white/5">
                   <div className="flex items-center gap-3 mb-1">
                     <Info size={14} className="text-slate-500" />
@@ -122,7 +122,7 @@ export const EventDetailDrawer = () => {
                   </p>
                 </div>
               </div>
-
+*/}
             </div>
           </motion.div>
         </>

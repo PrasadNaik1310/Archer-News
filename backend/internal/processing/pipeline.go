@@ -146,7 +146,12 @@ func (p *Pipeline) ProcessArticle(article string, metadata models.ArticleMetadat
 			}
 		}
 
-		if err := p.createOrUpdateStory(storyID, chunk.Entities); err != nil {
+		if err := p.createOrUpdateStory(
+			storyID,
+			chunk.Entities,
+			metadata.CategoryID,
+			metadata.StoryTitle,
+		); err != nil {
 			return err
 		}
 	}
@@ -192,21 +197,41 @@ func (p *Pipeline) assignStoryID(chunk models.Chunk, candidates []eventCandidate
 	return uuid.New().String(), nil
 }
 
-func (p *Pipeline) createOrUpdateStory(storyID string, entities []string) error {
+func (p *Pipeline) createOrUpdateStory(
+	storyID string,
+	entities []string,
+	categoryID string,
+	storyTitle string,
+) error {
 	story, err := p.storyRepo.GetByID(storyID)
+
 	if err == nil {
 		story.Entities = mergeEntities(story.Entities, entities)
+
+		if story.CategoryID == "" {
+			story.CategoryID = categoryID
+		}
+
 		return p.storyRepo.Update(context.Background(), storyID, &story)
 	}
 
 	now := time.Now()
+
 	return p.storyRepo.Create(models.Story{
-		StoryID:   storyID,
-		Title:     "Auto Generated Story",
-		Entities:  entities,
-		CreatedAt: now,
-		UpdatedAt: now,
+		StoryID:    storyID,
+		Title:      storyTitleOrDefault(storyTitle),
+		Entities:   entities,
+		CategoryID: categoryID,
+		CreatedAt:  now,
+		UpdatedAt:  now,
 	})
+}
+
+func storyTitleOrDefault(title string) string {
+	if strings.TrimSpace(title) == "" {
+		return "Auto Generated Story"
+	}
+	return strings.TrimSpace(title)
 }
 
 func assignEventID(chunk models.Chunk, candidates []eventCandidate) string {

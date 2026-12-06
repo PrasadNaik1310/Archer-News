@@ -164,13 +164,13 @@ export const TimelineView = () => {
                   <LinkIcon size={14} className="text-[#ea4c89]" />
                 </div>
                 <div>
-                  <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Primary Source</p>
+                  <p className="text-[10px] font-black text-neutral-400 uppercase tracking-widest">Publisher</p>
                   <p className="text-sm font-bold text-neutral-700">{selectedArticle.source || selectedArticle.publisher || "Unknown"}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-1 text-[#ea4c89] bg-[#ea4c89]/10 px-3 py-1.5 rounded-full border border-[#ea4c89]/20 text-xs font-bold">
+              {/*<div className="flex items-center gap-1 text-[#ea4c89] bg-[#ea4c89]/10 px-3 py-1.5 rounded-full border border-[#ea4c89]/20 text-xs font-bold">
                 <ShieldCheck size={14} /> Verified Data
-              </div>
+              </div>*/}
             </div>
             {getSafeSourceURL(selectedArticle.url) && (
   <a

@@ -14,9 +14,11 @@ type Handler struct {
 type ingestRequest struct {
 	Text        string `json:"text" binding:"required"`
 	Title       string `json:"title"`
+	StoryTitle  string `json:"story_title"`
 	Publisher   string `json:"publisher"`
 	SourceURL   string `json:"source_url"`
 	PublishedAt int64  `json:"published_at"`
+	CategoryID  string `json:"category_id"`
 }
 
 func NewHandler(service *Service) *Handler {
@@ -35,9 +37,11 @@ func (h *Handler) Ingest(c *gin.Context) {
 
 	metadata := models.ArticleMetadata{
 		Title:       req.Title,
+		StoryTitle:  req.StoryTitle,
 		Publisher:   req.Publisher,
 		SourceURL:   req.SourceURL,
 		PublishedAt: req.PublishedAt,
+		CategoryID:  req.CategoryID,
 	}
 
 	if err := h.service.Ingest(req.Text, metadata); err != nil {
