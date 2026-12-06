@@ -3,6 +3,7 @@ package mongo
 import (
 	"PrasadNaik1310/archer/internal/models"
 	"context"
+	"errors"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -56,4 +57,31 @@ func (r *ChunkRepository) GetByEventID(ctx context.Context, eventID string) ([]m
 		return nil, err
 	}
 	return chunks, nil
+}
+func (r *ChunkRepository) ExistsByContentHashOrText(
+	contentHash string,
+	text string,
+) (bool, error) {
+	var existing models.Chunk
+
+	filter := bson.M{
+		"$or": bson.A{
+			bson.M{"content_hash": contentHash},
+			bson.M{"text": text},
+		},
+	}
+
+	err := r.collection.FindOne(
+		context.Background(),
+		filter,
+	).Decode(&existing)
+
+	if err != nil {
+		if errors.Is(err, mongo.ErrNoDocuments) {
+			return false, nil
+		}
+		return false, err
+	}
+
+	return true, nil
 }

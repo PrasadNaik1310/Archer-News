@@ -2,6 +2,8 @@ package processing
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"strings"
 	"time"
@@ -50,10 +52,23 @@ func (p *Pipeline) ProcessArticle(article string) error {
 	chunks := p.processor.ProcessArticle(article)
 
 	for _, chunk := range chunks {
-		if err := p.chunkRepo.Create(chunk); err != nil {
+		chunk.ContentHash = hashContent(chunk.Text)
+
+		exists, err := p.chunkRepo.ExistsByContentHashOrText(
+			chunk.ContentHash,
+			chunk.Text,
+		)
+		if err != nil {
 			return err
 		}
 
+		if exists {
+			continue
+		}
+
+		if err := p.chunkRepo.Create(chunk); err != nil {
+			return err
+		}
 		embedding64, err := GetEmbedding(chunk.Text)
 		if err != nil {
 			return err
@@ -307,4 +322,12 @@ func toFloat32Slice(values []float64) []float32 {
 		result[i] = float32(v)
 	}
 	return result
+}
+func hashContent(text string) string {
+	normalized := strings.ToLower(
+		strings.Join(strings.Fields(text), " "),
+	)
+
+	hash := sha256.Sum256([]byte(normalized))
+	return hex.EncodeToString(hash[:])
 }
