@@ -14,7 +14,7 @@ func NewProcessor() *Processor {
 	return &Processor{}
 }
 
-func (p *Processor) ProcessArticle(text string) []models.Chunk {
+func (p *Processor) ProcessArticle(text string, metadata models.ArticleMetadata) []models.Chunk {
 
 	// 1. chunk text
 	chunksText := ChunkText(text, 80)
@@ -42,6 +42,10 @@ func (p *Processor) ProcessArticle(text string) []models.Chunk {
 			Sentiment:   sentiment,
 			EmbeddingID: embeddingID,
 			Timestamp:   time.Now().Unix(),
+			Title:       metadata.Title,
+			Publisher:   metadata.Publisher,
+			SourceURL:   metadata.SourceURL,
+			PublishedAt: metadata.PublishedAt,
 		}
 
 		result = append(result, chunk)

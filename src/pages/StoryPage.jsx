@@ -37,7 +37,7 @@ const scoreStoryForCategory = (story, categoryId) => {
 
   return score;
 };
-
+/*
 const stringHash = (value) => {
   let hash = 0;
   for (let i = 0; i < value.length; i += 1) {
@@ -46,6 +46,7 @@ const stringHash = (value) => {
   }
   return Math.abs(hash);
 };
+*/
 
 // ==========================================
 // 1. CATEGORY SELECTOR (Clean Light Theme)
@@ -160,7 +161,9 @@ export const StoryPage = () => {
     loadStoryById,
     stories,
     nodes,
-    edges
+    edges,
+    loading,
+    error
   } = useStoryStore();
 
   // 🔥 LOGIC UPDATE: Load all stories when category is picked
@@ -172,31 +175,32 @@ export const StoryPage = () => {
 
   // 🔥 LOGIC UPDATE: Filter stories by category so we load the right specific root graph
   useEffect(() => {
-    if (
-      activeCategoryId &&
-      stories &&
-      stories.length > 0 &&
-      !activeStoryId 
-    ) {
-      const ranked = stories
-        .map((storyItem) => ({
-          story: storyItem,
-          score: scoreStoryForCategory(storyItem, activeCategoryId),
-        }))
-        .sort((a, b) => b.score - a.score);
+  if (
+    activeCategoryId &&
+    stories &&
+    stories.length > 0 &&
+    !activeStoryId
+  ) {
+    const ranked = stories
+      .map((storyItem) => ({
+        story: storyItem,
+        score: scoreStoryForCategory(storyItem, activeCategoryId),
+      }))
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score);
 
-      let storyToLoad = ranked[0]?.story || stories[0];
-
-      // If no category signal exists yet, avoid always showing the exact same story.
-      if ((ranked[0]?.score || 0) === 0) {
-        const fallbackIndex = stringHash(activeCategoryId) % stories.length;
-        storyToLoad = stories[fallbackIndex];
-      }
-
-      loadStoryById(storyToLoad.story_id);
+    // Don't display an unrelated story as a fallback.
+    if (ranked.length > 0) {
+      loadStoryById(ranked[0].story.story_id);
     }
-  }, [stories, activeCategoryId, activeStoryId, loadStoryById]);
-
+  }
+}, [stories, activeCategoryId, activeStoryId, loadStoryById]);
+const hasCategoryMatch = activeCategoryId
+  ? stories.some(
+      (story) =>
+        scoreStoryForCategory(story, activeCategoryId) > 0
+    )
+  : false;
   const handleCloseModal = () => {
     useStoryStore.setState({ activeLeafId: null, selectedDate: null, selectedArticle: null });
   };
@@ -240,7 +244,31 @@ export const StoryPage = () => {
         {/* 🔥 LOGIC UPDATE: Inject dynamic API nodes/edges, fallback to empty array if still loading */}
         {activeCategoryId && nodes.length > 0 && <GraphView nodes={nodes} edges={edges} />}
       </motion.div>
+        {activeCategoryId && !loading && nodes.length === 0 && (
+  <motion.div
+    initial={{ opacity: 0 }}
+    animate={{ opacity: 1 }}
+    className="absolute inset-0 z-10 flex items-center justify-center px-6"
+  >
+    <div className="max-w-md rounded-3xl bg-white p-10 text-center shadow-lg">
+      <h2 className="text-2xl font-bold text-neutral-900">
+        {!stories.length
+          ? 'No stories available yet'
+          : hasCategoryMatch
+            ? 'Unable to load story'
+            : 'No stories in this category yet'}
+      </h2>
 
+      <p className="mt-3 text-sm leading-relaxed text-neutral-500">
+        {!stories.length
+          ? error || 'Ingest a news article to get started.'
+          : hasCategoryMatch
+            ? error || 'We could not retrieve the selected story.'
+            : 'Archer has stories, but none currently match this category. Try another category or ingest relevant news.'}
+      </p>
+    </div>
+  </motion.div>
+)}
       {/* CENTERED MODAL OVERLAY */}
       <AnimatePresence>
         {activeLeafId && (

@@ -288,12 +288,13 @@ export const useStoryStore = create((set, get) => ({
       }
 
       const articles = (eventEntry.chunks || []).map((chunk, idx) => ({
-        title: toArticleTitle(chunk, idx),
-        summary: toSentenceSummary(chunk.summary) || toSentenceSummary(chunk.text),
-        source: `Source ${idx + 1}`,
-        date: formatTimestamp(chunk.timestamp),
-        content: compactText(chunk.text) || compactText(chunk.summary) || '',
-      }));
+  title: compactText(chunk.title) || toArticleTitle(chunk, idx),
+  summary: toSentenceSummary(chunk.summary) || toSentenceSummary(chunk.text),
+  source: compactText(chunk.publisher) || `Source ${idx + 1}`,
+  date: formatTimestamp(chunk.published_at || chunk.timestamp),
+  url: chunk.source_url || '',
+  content: compactText(chunk.text) || compactText(chunk.summary) || '',
+}));
 
       set({ eventDetails: { articles } });
     } catch (err) {

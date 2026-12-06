@@ -10,4 +10,8 @@ type Chunk struct {
 	Sentiment   string   `json:"sentiment" bson:"sentiment"`
 	EmbeddingID string   `json:"embedding_id" bson:"embedding_id"`
 	Timestamp   int64    `json:"timestamp" bson:"timestamp"`
+	Title       string   `json:"title,omitempty" bson:"title,omitempty"`
+	Publisher   string   `json:"publisher,omitempty" bson:"publisher,omitempty"`
+	SourceURL   string   `json:"source_url,omitempty" bson:"source_url,omitempty"`
+	PublishedAt int64    `json:"published_at,omitempty" bson:"published_at,omitempty"`
 }

@@ -44,12 +44,12 @@ func NewPipeline(
 	}
 }
 
-func (p *Pipeline) ProcessArticle(article string) error {
+func (p *Pipeline) ProcessArticle(article string, metadata models.ArticleMetadata) error {
 	if article == "" {
 		return errors.New("article text is required")
 	}
 
-	chunks := p.processor.ProcessArticle(article)
+	chunks := p.processor.ProcessArticle(article, metadata)
 
 	for _, chunk := range chunks {
 		chunk.ContentHash = hashContent(chunk.Text)

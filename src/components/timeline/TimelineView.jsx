@@ -5,6 +5,17 @@ import { TimelineLine } from './TimelineLine';
 import { useStoryStore } from '../../store/useStoryStore';
 import { Calendar, FileText, Link as LinkIcon, ArrowLeft, ShieldCheck } from 'lucide-react';
 
+const getSafeSourceURL = (value) => {
+  try {
+    const url = new URL(value);
+
+    return ['http:', 'https:'].includes(url.protocol)
+      ? url.href
+      : null;
+  } catch {
+    return null;
+  }
+};
 export const TimelineView = () => {
   const { 
     activeLeafId,
@@ -100,11 +111,25 @@ export const TimelineView = () => {
                       {article.summary || 'No summary available for this source yet.'}
                     </p>
                     <div className="flex items-center justify-between text-xs font-bold text-neutral-400 uppercase tracking-wider">
-                      <span className="flex items-center gap-1.5">
-                        <FileText size={14} className="text-neutral-400" /> {article.source || article.publisher || "Verified Source"}
-                      </span>
-                      <span>{article.time || article.date || "Recent"}</span>
-                    </div>
+  <span className="flex items-center gap-1.5">
+    <FileText size={14} className="text-neutral-400" />
+    {article.source || 'Publisher unavailable'}
+  </span>
+
+  <span>{article.date || 'Date unavailable'}</span>
+</div>
+
+{getSafeSourceURL(article.url) && (
+  <a
+    href={getSafeSourceURL(article.url)}
+    target="_blank"
+    rel="noopener noreferrer"
+    onClick={(e) => e.stopPropagation()}
+    className="inline-block mt-4 text-xs font-bold text-[#ea4c89] hover:underline"
+  >
+    Read original article ↗
+  </a>
+)}
                   </div>
                 ))
               ) : (
@@ -147,7 +172,17 @@ export const TimelineView = () => {
                 <ShieldCheck size={14} /> Verified Data
               </div>
             </div>
-
+            {getSafeSourceURL(selectedArticle.url) && (
+  <a
+    href={getSafeSourceURL(selectedArticle.url)}
+    target="_blank"
+    rel="noopener noreferrer"
+    className="inline-flex items-center gap-2 mb-6 text-sm font-bold text-[#ea4c89] hover:underline"
+  >
+    <LinkIcon size={15} />
+    Open original source
+  </a>
+)}
             <div className="prose prose-neutral prose-sm text-neutral-600 leading-relaxed max-w-none">
               {selectedArticle.content ? (
                 <p>{selectedArticle.content}</p>
