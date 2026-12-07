@@ -1,0 +1,644 @@
+{
+  "labels": {
+    "a001": {
+      "story_id": "s01",
+      "event_id": "s01-e01"
+    },
+    "a002": {
+      "story_id": "s01",
+      "event_id": "s01-e01"
+    },
+    "a003": {
+      "story_id": "s01",
+      "event_id": "s01-e01"
+    },
+    "a004": {
+      "story_id": "s01",
+      "event_id": "s01-e01"
+    },
+    "a005": {
+      "story_id": "s01",
+      "event_id": "s01-e02"
+    },
+    "a006": {
+      "story_id": "s01",
+      "event_id": "s01-e02"
+    },
+    "a007": {
+      "story_id": "s01",
+      "event_id": "s01-e02"
+    },
+    "a008": {
+      "story_id": "s01",
+      "event_id": "s01-e02"
+    },
+    "a009": {
+      "story_id": "s01",
+      "event_id": "s01-e03"
+    },
+    "a010": {
+      "story_id": "s01",
+      "event_id": "s01-e03"
+    },
+    "a011": {
+      "story_id": "s01",
+      "event_id": "s01-e03"
+    },
+    "a012": {
+      "story_id": "s01",
+      "event_id": "s01-e03"
+    },
+    "a013": {
+      "story_id": "s01",
+      "event_id": "s01-e04"
+    },
+    "a014": {
+      "story_id": "s01",
+      "event_id": "s01-e04"
+    },
+    "a015": {
+      "story_id": "s01",
+      "event_id": "s01-e04"
+    },
+    "a016": {
+      "story_id": "s01",
+      "event_id": "s01-e04"
+    },
+    "a017": {
+      "story_id": "s02",
+      "event_id": "s02-e01"
+    },
+    "a018": {
+      "story_id": "s02",
+      "event_id": "s02-e01"
+    },
+    "a019": {
+      "story_id": "s02",
+      "event_id": "s02-e01"
+    },
+    "a020": {
+      "story_id": "s02",
+      "event_id": "s02-e01"
+    },
+    "a021": {
+      "story_id": "s02",
+      "event_id": "s02-e02"
+    },
+    "a022": {
+      "story_id": "s02",
+      "event_id": "s02-e02"
+    },
+    "a023": {
+      "story_id": "s02",
+      "event_id": "s02-e02"
+    },
+    "a024": {
+      "story_id": "s02",
+      "event_id": "s02-e02"
+    },
+    "a025": {
+      "story_id": "s02",
+      "event_id": "s02-e03"
+    },
+    "a026": {
+      "story_id": "s02",
+      "event_id": "s02-e03"
+    },
+    "a027": {
+      "story_id": "s02",
+      "event_id": "s02-e03"
+    },
+    "a028": {
+      "story_id": "s02",
+      "event_id": "s02-e03"
+    },
+    "a029": {
+      "story_id": "s02",
+      "event_id": "s02-e04"
+    },
+    "a030": {
+      "story_id": "s02",
+      "event_id": "s02-e04"
+    },
+    "a031": {
+      "story_id": "s02",
+      "event_id": "s02-e04"
+    },
+    "a032": {
+      "story_id": "s02",
+      "event_id": "s02-e04"
+    },
+    "a033": {
+      "story_id": "s03",
+      "event_id": "s03-e01"
+    },
+    "a034": {
+      "story_id": "s03",
+      "event_id": "s03-e01"
+    },
+    "a035": {
+      "story_id": "s03",
+      "event_id": "s03-e01"
+    },
+    "a036": {
+      "story_id": "s03",
+      "event_id": "s03-e01"
+    },
+    "a037": {
+      "story_id": "s03",
+      "event_id": "s03-e02"
+    },
+    "a038": {
+      "story_id": "s03",
+      "event_id": "s03-e02"
+    },
+    "a039": {
+      "story_id": "s03",
+      "event_id": "s03-e02"
+    },
+    "a040": {
+      "story_id": "s03",
+      "event_id": "s03-e02"
+    },
+    "a041": {
+      "story_id": "s03",
+      "event_id": "s03-e03"
+    },
+    "a042": {
+      "story_id": "s03",
+      "event_id": "s03-e03"
+    },
+    "a043": {
+      "story_id": "s03",
+      "event_id": "s03-e03"
+    },
+    "a044": {
+      "story_id": "s03",
+      "event_id": "s03-e03"
+    },
+    "a045": {
+      "story_id": "s03",
+      "event_id": "s03-e04"
+    },
+    "a046": {
+      "story_id": "s03",
+      "event_id": "s03-e04"
+    },
+    "a047": {
+      "story_id": "s03",
+      "event_id": "s03-e04"
+    },
+    "a048": {
+      "story_id": "s03",
+      "event_id": "s03-e04"
+    },
+    "a049": {
+      "story_id": "s04",
+      "event_id": "s04-e01"
+    },
+    "a050": {
+      "story_id": "s04",
+      "event_id": "s04-e01"
+    },
+    "a051": {
+      "story_id": "s04",
+      "event_id": "s04-e01"
+    },
+    "a052": {
+      "story_id": "s04",
+      "event_id": "s04-e01"
+    },
+    "a053": {
+      "story_id": "s04",
+      "event_id": "s04-e02"
+    },
+    "a054": {
+      "story_id": "s04",
+      "event_id": "s04-e02"
+    },
+    "a055": {
+      "story_id": "s04",
+      "event_id": "s04-e02"
+    },
+    "a056": {
+      "story_id": "s04",
+      "event_id": "s04-e02"
+    },
+    "a057": {
+      "story_id": "s04",
+      "event_id": "s04-e03"
+    },
+    "a058": {
+      "story_id": "s04",
+      "event_id": "s04-e03"
+    },
+    "a059": {
+      "story_id": "s04",
+      "event_id": "s04-e03"
+    },
+    "a060": {
+      "story_id": "s04",
+      "event_id": "s04-e03"
+    },
+    "a061": {
+      "story_id": "s04",
+      "event_id": "s04-e04"
+    },
+    "a062": {
+      "story_id": "s04",
+      "event_id": "s04-e04"
+    },
+    "a063": {
+      "story_id": "s04",
+      "event_id": "s04-e04"
+    },
+    "a064": {
+      "story_id": "s04",
+      "event_id": "s04-e04"
+    },
+    "a065": {
+      "story_id": "s05",
+      "event_id": "s05-e01"
+    },
+    "a066": {
+      "story_id": "s05",
+      "event_id": "s05-e01"
+    },
+    "a067": {
+      "story_id": "s05",
+      "event_id": "s05-e01"
+    },
+    "a068": {
+      "story_id": "s05",
+      "event_id": "s05-e01"
+    },
+    "a069": {
+      "story_id": "s05",
+      "event_id": "s05-e02"
+    },
+    "a070": {
+      "story_id": "s05",
+      "event_id": "s05-e02"
+    },
+    "a071": {
+      "story_id": "s05",
+      "event_id": "s05-e02"
+    },
+    "a072": {
+      "story_id": "s05",
+      "event_id": "s05-e02"
+    },
+    "a073": {
+      "story_id": "s05",
+      "event_id": "s05-e03"
+    },
+    "a074": {
+      "story_id": "s05",
+      "event_id": "s05-e03"
+    },
+    "a075": {
+      "story_id": "s05",
+      "event_id": "s05-e03"
+    },
+    "a076": {
+      "story_id": "s05",
+      "event_id": "s05-e03"
+    },
+    "a077": {
+      "story_id": "s05",
+      "event_id": "s05-e04"
+    },
+    "a078": {
+      "story_id": "s05",
+      "event_id": "s05-e04"
+    },
+    "a079": {
+      "story_id": "s05",
+      "event_id": "s05-e04"
+    },
+    "a080": {
+      "story_id": "s05",
+      "event_id": "s05-e04"
+    },
+    "a081": {
+      "story_id": "s06",
+      "event_id": "s06-e01"
+    },
+    "a082": {
+      "story_id": "s06",
+      "event_id": "s06-e01"
+    },
+    "a083": {
+      "story_id": "s06",
+      "event_id": "s06-e01"
+    },
+    "a084": {
+      "story_id": "s06",
+      "event_id": "s06-e01"
+    },
+    "a085": {
+      "story_id": "s06",
+      "event_id": "s06-e02"
+    },
+    "a086": {
+      "story_id": "s06",
+      "event_id": "s06-e02"
+    },
+    "a087": {
+      "story_id": "s06",
+      "event_id": "s06-e02"
+    },
+    "a088": {
+      "story_id": "s06",
+      "event_id": "s06-e02"
+    },
+    "a089": {
+      "story_id": "s06",
+      "event_id": "s06-e03"
+    },
+    "a090": {
+      "story_id": "s06",
+      "event_id": "s06-e03"
+    },
+    "a091": {
+      "story_id": "s06",
+      "event_id": "s06-e03"
+    },
+    "a092": {
+      "story_id": "s06",
+      "event_id": "s06-e03"
+    },
+    "a093": {
+      "story_id": "s06",
+      "event_id": "s06-e04"
+    },
+    "a094": {
+      "story_id": "s06",
+      "event_id": "s06-e04"
+    },
+    "a095": {
+      "story_id": "s06",
+      "event_id": "s06-e04"
+    },
+    "a096": {
+      "story_id": "s06",
+      "event_id": "s06-e04"
+    },
+    "a097": {
+      "story_id": "s07",
+      "event_id": "s07-e01"
+    },
+    "a098": {
+      "story_id": "s07",
+      "event_id": "s07-e01"
+    },
+    "a099": {
+      "story_id": "s07",
+      "event_id": "s07-e01"
+    },
+    "a100": {
+      "story_id": "s07",
+      "event_id": "s07-e01"
+    },
+    "a101": {
+      "story_id": "s07",
+      "event_id": "s07-e02"
+    },
+    "a102": {
+      "story_id": "s07",
+      "event_id": "s07-e02"
+    },
+    "a103": {
+      "story_id": "s07",
+      "event_id": "s07-e02"
+    },
+    "a104": {
+      "story_id": "s07",
+      "event_id": "s07-e02"
+    },
+    "a105": {
+      "story_id": "s07",
+      "event_id": "s07-e03"
+    },
+    "a106": {
+      "story_id": "s07",
+      "event_id": "s07-e03"
+    },
+    "a107": {
+      "story_id": "s07",
+      "event_id": "s07-e03"
+    },
+    "a108": {
+      "story_id": "s07",
+      "event_id": "s07-e03"
+    },
+    "a109": {
+      "story_id": "s07",
+      "event_id": "s07-e04"
+    },
+    "a110": {
+      "story_id": "s07",
+      "event_id": "s07-e04"
+    },
+    "a111": {
+      "story_id": "s07",
+      "event_id": "s07-e04"
+    },
+    "a112": {
+      "story_id": "s07",
+      "event_id": "s07-e04"
+    },
+    "a113": {
+      "story_id": "s08",
+      "event_id": "s08-e01"
+    },
+    "a114": {
+      "story_id": "s08",
+      "event_id": "s08-e01"
+    },
+    "a115": {
+      "story_id": "s08",
+      "event_id": "s08-e01"
+    },
+    "a116": {
+      "story_id": "s08",
+      "event_id": "s08-e01"
+    },
+    "a117": {
+      "story_id": "s08",
+      "event_id": "s08-e02"
+    },
+    "a118": {
+      "story_id": "s08",
+      "event_id": "s08-e02"
+    },
+    "a119": {
+      "story_id": "s08",
+      "event_id": "s08-e02"
+    },
+    "a120": {
+      "story_id": "s08",
+      "event_id": "s08-e02"
+    },
+    "a121": {
+      "story_id": "s08",
+      "event_id": "s08-e03"
+    },
+    "a122": {
+      "story_id": "s08",
+      "event_id": "s08-e03"
+    },
+    "a123": {
+      "story_id": "s08",
+      "event_id": "s08-e03"
+    },
+    "a124": {
+      "story_id": "s08",
+      "event_id": "s08-e03"
+    },
+    "a125": {
+      "story_id": "s08",
+      "event_id": "s08-e04"
+    },
+    "a126": {
+      "story_id": "s08",
+      "event_id": "s08-e04"
+    },
+    "a127": {
+      "story_id": "s08",
+      "event_id": "s08-e04"
+    },
+    "a128": {
+      "story_id": "s08",
+      "event_id": "s08-e04"
+    },
+    "a129": {
+      "story_id": "s09",
+      "event_id": "s09-e01"
+    },
+    "a130": {
+      "story_id": "s09",
+      "event_id": "s09-e01"
+    },
+    "a131": {
+      "story_id": "s09",
+      "event_id": "s09-e01"
+    },
+    "a132": {
+      "story_id": "s09",
+      "event_id": "s09-e01"
+    },
+    "a133": {
+      "story_id": "s09",
+      "event_id": "s09-e02"
+    },
+    "a134": {
+      "story_id": "s09",
+      "event_id": "s09-e02"
+    },
+    "a135": {
+      "story_id": "s09",
+      "event_id": "s09-e02"
+    },
+    "a136": {
+      "story_id": "s09",
+      "event_id": "s09-e02"
+    },
+    "a137": {
+      "story_id": "s09",
+      "event_id": "s09-e03"
+    },
+    "a138": {
+      "story_id": "s09",
+      "event_id": "s09-e03"
+    },
+    "a139": {
+      "story_id": "s09",
+      "event_id": "s09-e03"
+    },
+    "a140": {
+      "story_id": "s09",
+      "event_id": "s09-e03"
+    },
+    "a141": {
+      "story_id": "s09",
+      "event_id": "s09-e04"
+    },
+    "a142": {
+      "story_id": "s09",
+      "event_id": "s09-e04"
+    },
+    "a143": {
+      "story_id": "s09",
+      "event_id": "s09-e04"
+    },
+    "a144": {
+      "story_id": "s09",
+      "event_id": "s09-e04"
+    },
+    "a145": {
+      "story_id": "s10",
+      "event_id": "s10-e01"
+    },
+    "a146": {
+      "story_id": "s10",
+      "event_id": "s10-e01"
+    },
+    "a147": {
+      "story_id": "s10",
+      "event_id": "s10-e01"
+    },
+    "a148": {
+      "story_id": "s10",
+      "event_id": "s10-e01"
+    },
+    "a149": {
+      "story_id": "s10",
+      "event_id": "s10-e02"
+    },
+    "a150": {
+      "story_id": "s10",
+      "event_id": "s10-e02"
+    },
+    "a151": {
+      "story_id": "s10",
+      "event_id": "s10-e02"
+    },
+    "a152": {
+      "story_id": "s10",
+      "event_id": "s10-e02"
+    },
+    "a153": {
+      "story_id": "s10",
+      "event_id": "s10-e03"
+    },
+    "a154": {
+      "story_id": "s10",
+      "event_id": "s10-e03"
+    },
+    "a155": {
+      "story_id": "s10",
+      "event_id": "s10-e03"
+    },
+    "a156": {
+      "story_id": "s10",
+      "event_id": "s10-e03"
+    },
+    "a157": {
+      "story_id": "s10",
+      "event_id": "s10-e04"
+    },
+    "a158": {
+      "story_id": "s10",
+      "event_id": "s10-e04"
+    },
+    "a159": {
+      "story_id": "s10",
+      "event_id": "s10-e04"
+    },
+    "a160": {
+      "story_id": "s10",
+      "event_id": "s10-e04"
+    }
+  }
+}

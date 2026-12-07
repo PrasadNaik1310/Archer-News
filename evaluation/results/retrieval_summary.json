@@ -1,0 +1,33 @@
+{
+  "setup": "local TF-IDF cosine baseline; MiniLM and Pinecone not used",
+  "documents": 160,
+  "queries": 50,
+  "macro_all": {
+    "recall@1": 0.06583333333333333,
+    "recall@5": 0.32916666666666666,
+    "recall@10": 0.6476666666666666,
+    "precision@5": 1.0,
+    "mrr": 1.0,
+    "ndcg@10": 0.9971375804442019
+  },
+  "by_query_kind": {
+    "same_event": {
+      "count": 40,
+      "recall@1": 0.06666666666666667,
+      "recall@5": 0.3333333333333333,
+      "recall@10": 0.6533333333333333,
+      "precision@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@10": 0.9964219755552524
+    },
+    "same_story": {
+      "count": 10,
+      "recall@1": 0.0625,
+      "recall@5": 0.3125,
+      "recall@10": 0.625,
+      "precision@5": 1.0,
+      "mrr": 1.0,
+      "ndcg@10": 1.0
+    }
+  }
+}

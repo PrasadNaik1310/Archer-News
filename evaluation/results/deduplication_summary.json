@@ -1,0 +1,53 @@
+{
+  "tp": 4,
+  "fp": 0,
+  "tn": 2,
+  "fn": 2,
+  "precision": 1.0,
+  "recall": 0.6666666666666666,
+  "f1": 0.8,
+  "normalization": "lowercase + collapse all whitespace, then SHA-256",
+  "scope": "logic-level behavior check; MongoDB query integration not exercised",
+  "cases": [
+    {
+      "case": "exact copy",
+      "expected_same_article": true,
+      "hash_duplicate": true
+    },
+    {
+      "case": "capitalization change",
+      "expected_same_article": true,
+      "hash_duplicate": true
+    },
+    {
+      "case": "extra whitespace",
+      "expected_same_article": true,
+      "hash_duplicate": true
+    },
+    {
+      "case": "line breaks and tabs",
+      "expected_same_article": true,
+      "hash_duplicate": true
+    },
+    {
+      "case": "minor punctuation change",
+      "expected_same_article": true,
+      "hash_duplicate": false
+    },
+    {
+      "case": "slight rewrite",
+      "expected_same_article": true,
+      "hash_duplicate": false
+    },
+    {
+      "case": "different report, same event",
+      "expected_same_article": false,
+      "hash_duplicate": false
+    },
+    {
+      "case": "distinct text with lexical overlap",
+      "expected_same_article": false,
+      "hash_duplicate": false
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+{
+  "queries": [
+    {
+      "query_id": "q-s01-e01",
+      "text": "Northstar Civic Works audit orders an independent audit of three bridge tenders Auditor Elias Rook will inspect bid scoring and vendor contacts; new discretionary awards are paused.",
+      "kind": "same_event",
+      "source_article_id": "a001"
+    },
+    {
+      "query_id": "q-s01-e02",
+      "text": "Northstar Civic Works interim publishes an interim review finding inconsistent change-order records The review cannot reconstruct two cost approvals but finds no evidence sufficient to establish favoritism.",
+      "kind": "same_event",
+      "source_article_id": "a005"
+    },
+    {
+      "query_id": "q-s01-e03",
+      "text": "Northstar Civic Works directors appoints Anika Sorell and Tomas Vale as independent directors The pair will lead a procurement panel and publish quarterly reviews of tender exceptions.",
+      "kind": "same_event",
+      "source_article_id": "a009"
+    },
+    {
+      "query_id": "q-s01-e04",
+      "text": "Northstar Civic Works reforms adopts a public tender register and mandatory conflict checks Large contract variations now require board review; an external monitor will report twice in a year.",
+      "kind": "same_event",
+      "source_article_id": "a013"
+    },
+    {
+      "query_id": "q-s01-story",
+      "text": "Northstar governance review recent developments and timeline",
+      "kind": "same_story",
+      "source_article_id": null
+    },
+    {
+      "query_id": "q-s02-e01",
+      "text": "Lydian Harbor Bank results reports a narrower margin and begins a capital review Finance chief Petra Noll will assess maturities, business deposits and planned technology spending.",
+      "kind": "same_event",
+      "source_article_id": "a017"
+    },
+    {
+      "query_id": "q-s02-e02",
+      "text": "Lydian Harbor Bank notes offers holders an exchange into longer-dated subordinated notes The proposal extends maturities and revises the coupon, subject to holder participation and clearance.",
+      "kind": "same_event",
+      "source_article_id": "a021"
+    },
+    {
+      "query_id": "q-s02-e03",
+      "text": "Lydian Harbor Bank investment secures preferred-share investment from the Meridian Civic Fund The fictional fund will provide new qualifying capital in exchange for fixed dividends and limited votes.",
+      "kind": "same_event",
+      "source_article_id": "a025"
+    },
+    {
+      "query_id": "q-s02-e04",
+      "text": "Lydian Harbor Bank portfolio sells its legacy equipment-finance portfolio to Calder Union The transfer releases servicing capacity and capital for the bank's regional commercial book.",
+      "kind": "same_event",
+      "source_article_id": "a029"
+    },
+    {
+      "query_id": "q-s02-story",
+      "text": "Lydian Harbor Bank capital restructuring recent developments and timeline",
+      "kind": "same_story",
+      "source_article_id": null
+    },
+    {
+      "query_id": "q-s03-e01",
+      "text": "Asterion Labs model releases Orion, a model for structured document research The preview extracts tables and compares long filings; a small evaluation group will test reliability.",
+      "kind": "same_event",
+      "source_article_id": "a033"
+    },
+    {
+      "query_id": "q-s03-e02",
+      "text": "Asterion Labs api opens a versioned Orion API to independent software teams The preview adds key rotation, request logs and project-level usage dashboards.",
+      "kind": "same_event",
+      "source_article_id": "a037"
+    },
+    {
+      "query_id": "q-s03-e03",
+      "text": "Asterion Labs cloud selects Cloudmere to host Orion in two additional regions The capacity agreement is intended to reduce response delays for teams serving distant users.",
+      "kind": "same_event",
+      "source_article_id": "a041"
+    },
+    {
+      "query_id": "q-s03-e04",
+      "text": "Asterion Labs pricing replaces per-seat preview fees with usage-based tiers New plans meter processed input and generated output, with a monthly transition allowance.",
+      "kind": "same_event",
+      "source_article_id": "a045"
+    },
+    {
+      "query_id": "q-s03-story",
+      "text": "Asterion Labs expands its Orion developer platform recent developments and timeline",
+      "kind": "same_story",
+      "source_article_id": null
+    },
+    {
+      "query_id": "q-s04-e01",
+      "text": "Veyra and Ordan controls Veyra introduces licenses for selected machinery exports to Ordan Food and medicine are exempt, while customs officials request new end-user certificates.",
+      "kind": "same_event",
+      "source_article_id": "a049"
+    },
+    {
+      "query_id": "q-s04-e02",
+      "text": "Veyra and Ordan talks restart trade negotiations in the neutral city of Darsen Delegates will discuss customs data, disputed shipments and a verification process.",
+      "kind": "same_event",
+      "source_article_id": "a053"
+    },
+    {
+      "query_id": "q-s04-e03",
+      "text": "Veyra and Ordan protocol sign a temporary shared-manifest and priority-cargo protocol A joint desk can clear food, medical supplies and factory parts within one business day.",
+      "kind": "same_event",
+      "source_article_id": "a057"
+    },
+    {
+      "query_id": "q-s04-e04",
+      "text": "Veyra and Ordan corridor restore scheduled commercial traffic through the Selwick corridor Customs teams clear a backlog and begin weekly throughput reviews.",
+      "kind": "same_event",
+      "source_article_id": "a061"
+    },
+    {
+      "query_id": "q-s04-story",
+      "text": "Veyra and Ordan's Selwick trade corridor dispute recent developments and timeline",
+      "kind": "same_story",
+      "source_article_id": null
+    },
+    {
+      "query_id": "q-s05-e01",
+      "text": "Bluehaven Energy permit wins coastal approval for its 42-turbine Tern Shoal project Seasonal construction limits and a protected fishing route are attached to the permit.",
+      "kind": "same_event",
+      "source_article_id": "a065"
+    },
+    {
+      "query_id": "q-s05-e02",
+      "text": "Bluehaven Energy finance closes a bond and development-loan package for construction Funds cover foundations, East Quay upgrades and the subsea export cable.",
+      "kind": "same_event",
+      "source_article_id": "a069"
+    },
+    {
+      "query_id": "q-s05-e03",
+      "text": "Bluehaven Energy turbines awards Vela Marine Systems the turbine supply contract Vela will supply 42 machines, train local technicians and maintain a parts depot.",
+      "kind": "same_event",
+      "source_article_id": "a073"
+    },
+    {
+      "query_id": "q-s05-e04",
+      "text": "Bluehaven Energy storage partners with Storvale on a battery beside its onshore substation The 300-megawatt-hour system is designed to smooth short output swings, not raise permitted generation.",
+      "kind": "same_event",
+      "source_article_id": "a077"
+    },
+    {
+      "query_id": "q-s05-story",
+      "text": "Bluehaven Energy's Tern Shoal wind project recent developments and timeline",
+      "kind": "same_story",
+      "source_article_id": null
+    },
+    {
+      "query_id": "q-s06-e01",
+      "text": "Norvale Therapeutics preclinical reports a laboratory signal in a preclinical NQ-17 cell study The company will repeat assays at two independent laboratories before drafting a protocol.",
+      "kind": "same_event",
+      "source_article_id": "a081"
+    },
+    {
+      "query_id": "q-s06-e02",
+      "text": "Norvale Therapeutics sites adds three academic centers to plan a possible first-in-human study Site teams will advise on sample handling and protocol feasibility; no participants are enrolled.",
+      "kind": "same_event",
+      "source_article_id": "a085"
+    },
+    {
+      "query_id": "q-s06-e03",
+      "text": "Norvale Therapeutics review submits a briefing package to the fictional Medicines Research Office Reviewers request additional stability data before a formal application can be filed.",
+      "kind": "same_event",
+      "source_article_id": "a089"
+    },
+    {
+      "query_id": "q-s06-e04",
+      "text": "Norvale Therapeutics manufacturing starts a non-clinical engineering run for small-batch material Analysts will check consistency and share a quality summary with reviewers.",
+      "kind": "same_event",
+      "source_article_id": "a093"
+    },
+    {
+      "query_id": "q-s06-story",
+      "text": "Norvale's fictional NQ-17 research programme recent developments and timeline",
+      "kind": "same_story",
+      "source_article_id": null
+    },
+    {
+      "query_id": "q-s07-e01",
+      "text": "Morrow and Pine refill begins a refill-packaging pilot in 24 stores Six household products are offered through cleaned reusable containers at lower prices.",
+      "kind": "same_event",
+      "source_article_id": "a097"
+    },
+    {
+      "query_id": "q-s07-e02",
+      "text": "Morrow and Pine membership replaces points with a shared household membership Accounts gain shared shopping lists, pickup windows and refill credits.",
+      "kind": "same_event",
+      "source_article_id": "a101"
+    },
+    {
+      "query_id": "q-s07-e03",
+      "text": "Morrow and Pine suppliers signs four regional suppliers after winter delivery disruptions Local contracts cover shelf-stable food and cleaning ingredients.",
+      "kind": "same_event",
+      "source_article_id": "a105"
+    },
+    {
+      "query_id": "q-s07-e04",
+      "text": "Morrow and Pine stores plans 18 compact outlets near transit hubs The format combines pickup lockers, refill counters and daily essentials.",
+      "kind": "same_event",
+      "source_article_id": "a109"
+    },
+    {
+      "query_id": "q-s07-story",
+      "text": "Morrow & Pine's retail and refill strategy recent developments and timeline",
+      "kind": "same_story",
+      "source_article_id": null
+    },
+    {
+      "query_id": "q-s08-e01",
+      "text": "LumenArc Media license licenses the Northline documentary archive for three years The catalog adds 140 restored programs with subtitle rights in four languages.",
+      "kind": "same_event",
+      "source_article_id": "a113"
+    },
+    {
+      "query_id": "q-s08-e02",
+      "text": "LumenArc Media studio agrees with Pineglass Studios to co-produce four limited series Pineglass leads production and LumenArc distributes through existing channels.",
+      "kind": "same_event",
+      "source_article_id": "a117"
+    },
+    {
+      "query_id": "q-s08-e03",
+      "text": "LumenArc Media platform launches Orbit, a subscription video service in its home market The first release combines licensed archive titles and new Pineglass productions.",
+      "kind": "same_event",
+      "source_article_id": "a121"
+    },
+    {
+      "query_id": "q-s08-e04",
+      "text": "LumenArc Media creators funds a first cohort of twelve independent documentary makers Participants keep underlying rights and grant a limited first-window license.",
+      "kind": "same_event",
+      "source_article_id": "a125"
+    },
+    {
+      "query_id": "q-s08-story",
+      "text": "LumenArc Media's streaming and creator expansion recent developments and timeline",
+      "kind": "same_story",
+      "source_article_id": null
+    },
+    {
+      "query_id": "q-s09-e01",
+      "text": "Caldera Rail fares introduces capped monthly fares after a commuter trial The new pass limits repeat charges while preserving discounts for off-peak travel.",
+      "kind": "same_event",
+      "source_article_id": "a129"
+    },
+    {
+      "query_id": "q-s09-e02",
+      "text": "Caldera Rail fleet orders battery-electric trains for the unelectrified eastern branch The first 18 units are scheduled for delivery after depot charging works.",
+      "kind": "same_event",
+      "source_article_id": "a133"
+    },
+    {
+      "query_id": "q-s09-e03",
+      "text": "Caldera Rail works begins rebuilding the East Quay interchange and accessible platforms Temporary boarding areas and revised bus connections will stay in place through autumn.",
+      "kind": "same_event",
+      "source_article_id": "a137"
+    },
+    {
+      "query_id": "q-s09-e04",
+      "text": "Caldera Rail funding wins a public infrastructure grant for signaling and station upgrades The grant covers digital signaling, lifts and track drainage across four towns.",
+      "kind": "same_event",
+      "source_article_id": "a141"
+    },
+    {
+      "query_id": "q-s09-story",
+      "text": "Caldera Rail's passenger and electrification overhaul recent developments and timeline",
+      "kind": "same_story",
+      "source_article_id": null
+    },
+    {
+      "query_id": "q-s10-e01",
+      "text": "EmberVale Foods recall recalls one chilled soup batch after a packaging seal fault Retailers remove the dated lot while the company inspects its filling line.",
+      "kind": "same_event",
+      "source_article_id": "a145"
+    },
+    {
+      "query_id": "q-s10-e02",
+      "text": "EmberVale Foods audit publishes an independent review of its chilled-food handling controls The audit recommends faster temperature alerts and clearer shift handovers.",
+      "kind": "same_event",
+      "source_article_id": "a149"
+    },
+    {
+      "query_id": "q-s10-e03",
+      "text": "EmberVale Foods warehouse opens a temperature-monitored distribution hub outside Bellwater The facility adds route sensors and backup refrigeration for regional deliveries.",
+      "kind": "same_event",
+      "source_article_id": "a153"
+    },
+    {
+      "query_id": "q-s10-e04",
+      "text": "EmberVale Foods traceability rolls out batch tracking from farm gate to retail shipment Participating suppliers scan lot codes at packing, dispatch and receiving points.",
+      "kind": "same_event",
+      "source_article_id": "a157"
+    },
+    {
+      "query_id": "q-s10-story",
+      "text": "EmberVale Foods' cold-chain modernization recent developments and timeline",
+      "kind": "same_story",
+      "source_article_id": null
+    }
+  ]
+}
