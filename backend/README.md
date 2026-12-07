@@ -1,156 +1,116 @@
-## Archer Backend Deployment (Render)
+# Archer Backend — Deployment Notes
 
-This backend runs as a single service/container:
+The backend is deployed as a single Docker-based Render web service containing:
 
-- One Docker container running both:
-	- Go API (public, port `PORT`)
-	- Python embedding + NER service (internal, `EMBEDDING_INTERNAL_PORT`)
+- **Go API:** public HTTP service on the platform-provided `PORT` (8080 locally by default).
+- **Python FastAPI service:** internal embedding and named-entity extraction service on `EMBEDDING_INTERNAL_PORT` (8000 by default).
 
-The repository already includes:
+The Go API calls the Python service at `EMBEDDING_SERVICE_URL`. In this single-container setup, it should point to `http://127.0.0.1:8000`.
 
-- `render.yaml`
-- `backend/Dockerfile`
-- `backend/scripts/start.sh`
+## Deploy with Render
 
-### 1) Deploy with Render Blueprint
+The repository includes `render.yaml`, `backend/Dockerfile`, and `backend/scripts/start.sh`.
 
-From Render Dashboard:
+1. In the Render Dashboard, create a new Blueprint and connect this repository.
+2. Render reads `render.yaml` and provisions the backend service.
+3. Set the required environment variables in the Render service.
 
-1. New -> Blueprint
-2. Connect this repository
-3. Render reads `render.yaml` and creates one service
+### Environment variables
 
-### 2) Set Required Environment Variables
+| Variable | Value / purpose |
+|---|---|
+| `MONGO_URI` | MongoDB Atlas connection string |
+| `PINECONE_API_KEY` | Pinecone API key |
+| `PINECONE_INDEX_HOST` | Index host URL copied from the Pinecone console |
+| `EMBEDDING_MODE` | Set to `online` for the current deployment |
+| `FRONTEND_ORIGIN` | Exact Vercel frontend origin allowed by CORS |
 
-Set these in Render for `archer-backend`:
+The Blueprint supplies defaults for `PORT`, `EMBEDDING_INTERNAL_PORT`, and `EMBEDDING_SERVICE_URL`. The current `render.yaml` does not declare `EMBEDDING_MODE`, so set it to `online` manually in the Render Dashboard. This is important because `backend/scripts/start.sh` defaults to `precomputed` when the variable is absent.
+
+The deployed service currently uses online mode: MiniLM is loaded by the Python service at runtime and incoming article text is embedded dynamically. This supports arbitrary text rather than limiting ingestion to entries in the checked-in embedding cache.
+
+## Verify the deployment
+
+Replace the base URL below with the HTTPS URL shown for your Render service.
+
+Health check:
 
 ```bash
-PORT=8080
-EMBEDDING_INTERNAL_PORT=8000
-EMBEDDING_SERVICE_URL=http://127.0.0.1:8000
-MONGO_URI=<your-mongodb-atlas-uri>
-PINECONE_API_KEY=<your-pinecone-api-key>
-PINECONE_INDEX_HOST=<your-pinecone-index-host>
-FRONTEND_ORIGIN=https://<your-frontend-domain>
+curl -s https://<render-service-url>/
 ```
 
-Notes:
+Expected response:
 
-- `EMBEDDING_SERVICE_URL` should stay `http://127.0.0.1:8000` for single-container mode.
-- `PINECONE_INDEX_HOST` should be host only (no protocol).
-
-### 3) Verify Deployment
-
-Replace `<api-url>` with your Render service URL.
-
-Health check (Go API):
-
-```bash
-curl -s https://<api-url>/
+```json
+{"status":"ok"}
 ```
 
-Expected: JSON with status fields.
-
-List all stories (for frontend discovery):
+List stories:
 
 ```bash
-curl -s https://<api-url>/stories
+curl -s https://<render-service-url>/stories
 ```
 
-Embedding endpoint (proxied internally via Go pipeline):
+Ingest smoke test:
 
 ```bash
-curl -s -X POST https://<api-url>/ingest \
-	-H "Content-Type: application/json" \
-	-d '{"text":"Apple launches new iPhone with better battery"}'
+curl -s -X POST https://<render-service-url>/ingest \
+  -H "Content-Type: application/json" \
+  -d '{"text":"A fictional company announces a new research platform"}'
 ```
 
-Ingest + story flow:
+This last command writes an article to the connected MongoDB and Pinecone resources. Do not run it against a live database unless you intend to add test data.
+
+Fetch a story after ingestion:
 
 ```bash
-curl -s -X POST https://<api-url>/ingest \
-	-H "Content-Type: application/json" \
-	-d '{"text":"Adani stocks fall sharply after Hindenburg report"}'
-
-curl -s -X POST https://<api-url>/ingest \
-	-H "Content-Type: application/json" \
-	-d '{"text":"Adani shares crash again due to Hindenburg allegations"}'
-
-curl -s -X POST https://<api-url>/ingest \
-	-H "Content-Type: application/json" \
-	-d '{"text":"Apple launches new iPhone with better battery"}'
+curl -s https://<render-service-url>/story/<story_id>
 ```
 
-Then fetch a story ID from MongoDB and test:
+## Embedding modes
 
-```bash
-curl -s https://<api-url>/story/<story_id>
+### Online mode — current deployment
+
+```env
+EMBEDDING_MODE=online
 ```
 
-### 4) Common Issues
+The Python service loads `all-MiniLM-L6-v2` and creates embeddings at runtime. New article text can be embedded without first adding it to a cache. Model loading consumes more memory than precomputed lookup.
 
-- `failed to connect Pinecone`: check `PINECONE_API_KEY` and `PINECONE_INDEX_HOST`
-- `dial tcp ... :8000`: internal embedding process failed, check service logs
-- CORS errors from frontend: set `FRONTEND_ORIGIN` to exact frontend origin
+### Precomputed mode — optional constrained alternative
 
-### 5) Precomputed MiniLM Mode (Recommended for 512MB)
-
-Use this mode to keep MiniLM in architecture while avoiding live model inference memory costs.
-
-How it works:
-
-- MiniLM embeddings are generated offline once.
-- Runtime `/embed` serves vectors from a precomputed cache file.
-- `/extract-entities` still works via spaCy NER.
-
-Prepare cache file locally:
-
-```bash
-cd backend
-python scripts/precompute_embeddings.py \
-	--input configs/demo_texts.json \
-	--output embedding-service/precomputed_embeddings.json
-```
-
-Set these env vars in Render (`archer-backend`):
-
-```bash
+```env
 EMBEDDING_MODE=precomputed
 PRECOMPUTED_EMBEDDINGS_FILE=/app/embedding-service/precomputed_embeddings.json
 ```
 
-Optional fallback to full online model inference:
+In this mode, the internal `/embed` endpoint looks up embeddings by normalized text in the JSON cache. Text not present in the cache returns HTTP 404. The checked-in cache contains 24 entries; it is not a general-purpose substitute for online embedding.
 
-```bash
-EMBEDDING_MODE=online
-```
-
-### 6) Seed More Data For Category Coverage
-
-When using `EMBEDDING_MODE=precomputed`, every text you ingest must exist in your precomputed cache.
-
-1) Build a larger precomputed cache from category seed texts:
+To create a cache from a JSON input containing a list of strings or a `{"texts": [...]}` object:
 
 ```bash
 cd backend
 python scripts/precompute_embeddings.py \
-	--input configs/category_seed_texts.json \
-	--output embedding-service/precomputed_embeddings.json
+  --input configs/demo_texts.json \
+  --output embedding-service/precomputed_embeddings.json
 ```
 
-2) Redeploy backend so updated `precomputed_embeddings.json` is live.
+Run the script in an environment with the embedding-service Python dependencies installed. If the cache changes, rebuild and redeploy the Docker image so the updated file is included.
 
-3) Bulk-ingest those texts into your API:
+## Seed the demo dataset
+
+From the repository root, with the backend running:
 
 ```bash
-python scripts/seed_ingest.py \
-	--api-url https://<api-url> \
-	--input configs/category_seed_texts.json
+python3 scripts/seed_demo_data.py --api-url https://<render-service-url> --dry-run
+python3 scripts/seed_demo_data.py --api-url https://<render-service-url>
 ```
 
-4) Verify stories were created and can be consumed by frontend:
+The first command validates the synthetic dataset without sending requests. The second submits the dataset to `POST /ingest`. The demo uses explicit `story_key` and `event_key` values; it demonstrates the storage and visualization flow, not keyless clustering quality.
 
-```bash
-curl -s https://<api-url>/stories
-```
+## Common issues
 
+- **MongoDB connection failure:** verify `MONGO_URI` and Atlas network access rules.
+- **Pinecone connection failure:** verify `PINECONE_API_KEY`, `PINECONE_INDEX_HOST`, and that the index dimension is 384.
+- **Embedding request failure on port 8000:** check the Python service startup logs and verify `EMBEDDING_SERVICE_URL=http://127.0.0.1:8000`.
+- **Vercel CORS errors:** set `FRONTEND_ORIGIN` to the exact frontend origin, including the scheme and host.
