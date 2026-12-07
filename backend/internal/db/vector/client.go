@@ -33,7 +33,8 @@ func NewClient() (*Client, error) {
 	}
 
 	index, err := pc.Index(pinecone.NewIndexConnParams{
-		Host: indexHost,
+		Host:      indexHost,
+		Namespace: os.Getenv("PINECONE_NAMESPACE"),
 	})
 	if err != nil {
 		return nil, err

@@ -28,7 +28,7 @@ func (p *Processor) ProcessArticle(text string, metadata models.ArticleMetadata)
 		chunkID := uuid.New().String()
 		embeddingID := ""
 
-		// 3. embedding
+		// 3. embyedding
 		embedding, err := GetEmbedding(chunkText)
 		if err == nil && len(embedding) > 0 {
 			embeddingID = chunkID

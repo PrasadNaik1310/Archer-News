@@ -79,7 +79,11 @@ func main() {
 	if err != nil {
 		log.Fatalf("❌ failed to connect MongoDB: %v", err)
 	}
-	db := mongoClient.Conn.Database("Archer")
+	databaseName := strings.TrimSpace(os.Getenv("MONGO_DATABASE"))
+	if databaseName == "" {
+		databaseName = "Archer"
+	}
+	db := mongoClient.Conn.Database(databaseName)
 
 	vectorClient, err := vector.NewClient()
 	if err != nil {
