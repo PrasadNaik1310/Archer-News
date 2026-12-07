@@ -3,6 +3,7 @@ package mongo
 import (
 	"PrasadNaik1310/archer/internal/models"
 	"context"
+	"errors"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -32,7 +33,30 @@ func (r *EventRepository) GetByID(eventID string) (models.Event, error) {
 	err := r.collection.FindOne(context.Background(), bson.M{"event_id": eventID}).Decode(&event)
 	return event, err
 }
+func (r *EventRepository) GetByStoryAndEventKey(
+	storyID string,
+	eventKey string,
+) (models.Event, bool, error) {
+	var event models.Event
 
+	err := r.collection.FindOne(
+		context.Background(),
+		bson.M{
+			"story_id":  storyID,
+			"event_key": eventKey,
+		},
+	).Decode(&event)
+
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return event, false, nil
+	}
+
+	if err != nil {
+		return event, false, err
+	}
+
+	return event, true, nil
+}
 func (r *EventRepository) GetByStoryID(storyID string) ([]models.Event, error) {
 	var events []models.Event
 	ctx := context.Background()
@@ -72,6 +96,7 @@ func (r *EventRepository) Update(event models.Event) error {
 				"entities":  event.Entities,
 				"sentiment": event.Sentiment,
 				"timestamp": event.Timestamp,
+				"event_key": event.EventKey,
 			},
 		},
 	)

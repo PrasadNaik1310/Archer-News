@@ -3,6 +3,7 @@ package mongo
 import (
 	"PrasadNaik1310/archer/internal/models"
 	"context"
+	"errors"
 	"time"
 
 	"go.mongodb.org/mongo-driver/bson"
@@ -35,6 +36,24 @@ func (r *StoryRepository) GetByID(storyID string) (models.Story, error) {
 	err := r.collection.FindOne(context.Background(), bson.M{"story_id": storyID}).Decode(&story)
 	return story, err
 }
+func (r *StoryRepository) GetByStoryKey(storyKey string) (models.Story, bool, error) {
+	var story models.Story
+
+	err := r.collection.FindOne(
+		context.Background(),
+		bson.M{"story_key": storyKey},
+	).Decode(&story)
+
+	if errors.Is(err, mongo.ErrNoDocuments) {
+		return story, false, nil
+	}
+
+	if err != nil {
+		return story, false, err
+	}
+
+	return story, true, nil
+}
 
 func (r *StoryRepository) GetAll() ([]models.Story, error) {
 	ctx := context.Background()
@@ -63,6 +82,7 @@ func (r *StoryRepository) Update(ctx context.Context, id string, story *models.S
 			"entities":    story.Entities,
 			"category_id": story.CategoryID,
 			"updated_at":  time.Now(),
+			"story_key":   story.StoryKey,
 		},
 	}
 

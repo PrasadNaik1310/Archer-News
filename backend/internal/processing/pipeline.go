@@ -49,6 +49,13 @@ func (p *Pipeline) ProcessArticle(article string, metadata models.ArticleMetadat
 		return errors.New("article text is required")
 	}
 
+	storyKey := strings.TrimSpace(metadata.StoryKey)
+	eventKey := strings.TrimSpace(metadata.EventKey)
+
+	if (storyKey == "") != (eventKey == "") {
+		return errors.New("story_key and event_key must be provided together")
+	}
+
 	chunks := p.processor.ProcessArticle(article, metadata)
 
 	for _, chunk := range chunks {
@@ -69,10 +76,12 @@ func (p *Pipeline) ProcessArticle(article string, metadata models.ArticleMetadat
 		if err := p.chunkRepo.Create(chunk); err != nil {
 			return err
 		}
+
 		embedding64, err := GetEmbedding(chunk.Text)
 		if err != nil {
 			return err
 		}
+
 		embedding32 := toFloat32Slice(embedding64)
 
 		if err := p.vectorRepo.StoreEmbedding(chunk.ChunkID, embedding32); err != nil {
@@ -85,6 +94,7 @@ func (p *Pipeline) ProcessArticle(article string, metadata models.ArticleMetadat
 		}
 
 		candidates := make([]eventCandidate, 0, len(matches))
+
 		for _, match := range matches {
 			if match.ID == "" || match.ID == chunk.ChunkID {
 				continue
@@ -100,22 +110,66 @@ func (p *Pipeline) ProcessArticle(article string, metadata models.ArticleMetadat
 				continue
 			}
 
-			candidates = append(candidates, eventCandidate{event: event, score: match.Score})
+			candidates = append(candidates, eventCandidate{
+				event: event,
+				score: match.Score,
+			})
 		}
 
-		eventID := assignEventID(chunk, candidates)
-		chunk.EventID = eventID
-		if err := p.chunkRepo.UpdateEventID(chunk.ChunkID, eventID); err != nil {
+		// Determine the story before assigning the event.
+		storyID, err := p.assignStoryID(
+			chunk,
+			candidates,
+			storyKey,
+		)
+		if err != nil {
 			return err
 		}
 
-		storyID, err := p.assignStoryID(chunk, candidates)
-		if err != nil {
+		// Restrict similarity candidates to the selected story
+		// when an explicit story key is provided.
+		eventCandidates := candidates
+
+		if storyKey != "" {
+			eventCandidates = make([]eventCandidate, 0)
+
+			for _, candidate := range candidates {
+				if candidate.event.StoryID == storyID {
+					eventCandidates = append(eventCandidates, candidate)
+				}
+			}
+		}
+
+		// Explicit event keys take priority over vector matching.
+		eventID := ""
+
+		if eventKey != "" {
+			existingEvent, found, err := p.eventRepo.GetByStoryAndEventKey(
+				storyID,
+				eventKey,
+			)
+			if err != nil {
+				return err
+			}
+
+			if found {
+				eventID = existingEvent.EventID
+			} else {
+				eventID = chunk.ChunkID
+			}
+		} else {
+			eventID = assignEventID(chunk, eventCandidates)
+		}
+
+		chunk.EventID = eventID
+
+		if err := p.chunkRepo.UpdateEventID(chunk.ChunkID, eventID); err != nil {
 			return err
 		}
 
 		event := models.Event{
 			EventID:   eventID,
+			EventKey:  eventKey,
 			StoryID:   storyID,
 			Summary:   chunk.Summary,
 			Entities:  chunk.Entities,
@@ -123,7 +177,7 @@ func (p *Pipeline) ProcessArticle(article string, metadata models.ArticleMetadat
 			Timestamp: chunk.Timestamp,
 		}
 
-		if len(candidates) == 0 || eventID == chunk.ChunkID {
+		if eventID == chunk.ChunkID {
 			if err := p.eventRepo.Create(event); err != nil {
 				return err
 			}
@@ -133,9 +187,21 @@ func (p *Pipeline) ProcessArticle(article string, metadata models.ArticleMetadat
 				return err
 			}
 
-			event.Summary = mergeSummaries(existingEvent.Summary, chunk.Summary, 5)
-			event.Entities = mergeEntities(existingEvent.Entities, chunk.Entities)
-			event.Sentiment = mergeSentiment(existingEvent.Sentiment, chunk.Sentiment)
+			event.Summary = mergeSummaries(
+				existingEvent.Summary,
+				chunk.Summary,
+				5,
+			)
+
+			event.Entities = mergeEntities(
+				existingEvent.Entities,
+				chunk.Entities,
+			)
+
+			event.Sentiment = mergeSentiment(
+				existingEvent.Sentiment,
+				chunk.Sentiment,
+			)
 
 			if existingEvent.Timestamp > event.Timestamp {
 				event.Timestamp = existingEvent.Timestamp
@@ -151,6 +217,7 @@ func (p *Pipeline) ProcessArticle(article string, metadata models.ArticleMetadat
 			chunk.Entities,
 			metadata.CategoryID,
 			metadata.StoryTitle,
+			storyKey,
 		); err != nil {
 			return err
 		}
@@ -159,20 +226,41 @@ func (p *Pipeline) ProcessArticle(article string, metadata models.ArticleMetadat
 	return nil
 }
 
-func (p *Pipeline) assignStoryID(chunk models.Chunk, candidates []eventCandidate) (string, error) {
-	// STEP 1: Check high-similarity candidates with entity overlap
+func (p *Pipeline) assignStoryID(
+	chunk models.Chunk,
+	candidates []eventCandidate,
+	storyKey string,
+) (string, error) {
+	storyKey = strings.TrimSpace(storyKey)
+
+	// Explicit story key takes priority over heuristic matching.
+	if storyKey != "" {
+		story, found, err := p.storyRepo.GetByStoryKey(storyKey)
+		if err != nil {
+			return "", err
+		}
+
+		if found {
+			return story.StoryID, nil
+		}
+
+		return uuid.New().String(), nil
+	}
+
+	// Existing heuristic matching for requests without a story key.
 	for _, candidate := range candidates {
-		// Only consider candidates above similarity threshold
 		if candidate.score >= 0.7 && candidate.event.StoryID != "" {
-			// Verify entities actually overlap
-			overlap := entityOverlap(chunk.Entities, candidate.event.Entities)
+			overlap := entityOverlap(
+				chunk.Entities,
+				candidate.event.Entities,
+			)
+
 			if overlap > 0 {
 				return candidate.event.StoryID, nil
 			}
 		}
 	}
 
-	// STEP 2: Fall back to finding stories with entity overlap
 	stories, err := p.storyRepo.GetAll()
 	if err != nil {
 		return "", err
@@ -180,20 +268,23 @@ func (p *Pipeline) assignStoryID(chunk models.Chunk, candidates []eventCandidate
 
 	var selectedStoryID string
 	bestOverlap := 0.0
+
 	for _, existing := range stories {
-		overlap := entityOverlap(chunk.Entities, existing.Entities)
+		overlap := entityOverlap(
+			chunk.Entities,
+			existing.Entities,
+		)
+
 		if overlap > bestOverlap {
 			bestOverlap = overlap
 			selectedStoryID = existing.StoryID
 		}
 	}
 
-	// Only reuse a story if there's meaningful entity overlap (>=30%)
 	if bestOverlap >= 0.3 && selectedStoryID != "" {
 		return selectedStoryID, nil
 	}
 
-	// STEP 3: No good match found, create new story
 	return uuid.New().String(), nil
 }
 
@@ -202,6 +293,7 @@ func (p *Pipeline) createOrUpdateStory(
 	entities []string,
 	categoryID string,
 	storyTitle string,
+	storyKey string,
 ) error {
 	story, err := p.storyRepo.GetByID(storyID)
 
@@ -212,13 +304,22 @@ func (p *Pipeline) createOrUpdateStory(
 			story.CategoryID = categoryID
 		}
 
-		return p.storyRepo.Update(context.Background(), storyID, &story)
+		if story.StoryKey == "" {
+			story.StoryKey = storyKey
+		}
+
+		return p.storyRepo.Update(
+			context.Background(),
+			storyID,
+			&story,
+		)
 	}
 
 	now := time.Now()
 
 	return p.storyRepo.Create(models.Story{
 		StoryID:    storyID,
+		StoryKey:   storyKey,
 		Title:      storyTitleOrDefault(storyTitle),
 		Entities:   entities,
 		CategoryID: categoryID,
@@ -231,18 +332,23 @@ func storyTitleOrDefault(title string) string {
 	if strings.TrimSpace(title) == "" {
 		return "Auto Generated Story"
 	}
+
 	return strings.TrimSpace(title)
 }
 
-func assignEventID(chunk models.Chunk, candidates []eventCandidate) string {
+func assignEventID(
+	chunk models.Chunk,
+	candidates []eventCandidate,
+) string {
 	if len(candidates) == 0 {
 		return chunk.ChunkID
 	}
 
 	selected := candidates[0]
-	for _, c := range candidates[1:] {
-		if c.score > selected.score {
-			selected = c
+
+	for _, candidate := range candidates[1:] {
+		if candidate.score > selected.score {
+			selected = candidate
 		}
 	}
 
@@ -259,6 +365,7 @@ func entityOverlap(a, b []string) float64 {
 	}
 
 	matches := 0
+
 	for _, x := range a {
 		for _, y := range b {
 			if x == y {
@@ -274,18 +381,21 @@ func entityOverlap(a, b []string) float64 {
 func mergeEntities(base []string, extra []string) []string {
 	seen := map[string]struct{}{}
 	merged := make([]string, 0, len(base)+len(extra))
-	for _, e := range base {
-		if _, ok := seen[e]; !ok {
-			seen[e] = struct{}{}
-			merged = append(merged, e)
+
+	for _, entity := range base {
+		if _, ok := seen[entity]; !ok {
+			seen[entity] = struct{}{}
+			merged = append(merged, entity)
 		}
 	}
-	for _, e := range extra {
-		if _, ok := seen[e]; !ok {
-			seen[e] = struct{}{}
-			merged = append(merged, e)
+
+	for _, entity := range extra {
+		if _, ok := seen[entity]; !ok {
+			seen[entity] = struct{}{}
+			merged = append(merged, entity)
 		}
 	}
+
 	return merged
 }
 
@@ -341,18 +451,23 @@ func mergeSentiment(existing, incoming string) string {
 
 	return "mixed"
 }
+
 func toFloat32Slice(values []float64) []float32 {
 	result := make([]float32, len(values))
-	for i, v := range values {
-		result[i] = float32(v)
+
+	for i, value := range values {
+		result[i] = float32(value)
 	}
+
 	return result
 }
+
 func hashContent(text string) string {
 	normalized := strings.ToLower(
 		strings.Join(strings.Fields(text), " "),
 	)
 
 	hash := sha256.Sum256([]byte(normalized))
+
 	return hex.EncodeToString(hash[:])
 }

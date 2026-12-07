@@ -5,6 +5,7 @@ import "time"
 type Story struct {
 	// We use string here so we can control the IDs
 	StoryID    string    `json:"story_id" bson:"story_id"`
+	StoryKey   string    `json:"story_key" bson:"story_key"`
 	Title      string    `json:"title" bson:"title"`
 	Entities   []string  `json:"entities" bson:"entities"`
 	CreatedAt  time.Time `json:"created_at" bson:"created_at"`
