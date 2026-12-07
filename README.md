@@ -1,38 +1,36 @@
 # Archer — News Intelligence Platform
 
-Archer is a news intelligence application that organizes incoming articles into related stories and events. It combines natural language processing, vector similarity search, and entity-based relationships to turn individual news articles into structured, explorable timelines.
+[![CI](https://github.com/PrasadNaik1310/Archer-News/actions/workflows/ci.yml/badge.svg)](https://github.com/PrasadNaik1310/Archer-News/actions/workflows/ci.yml)
 
-Originally built in two days (28–29 March 2026) by a team of four for the **ET Gen AI Hackathon**. It was later continued and reworked in this repository: a smaller Docker image, content-hash deduplication, explicit story and event keys, a synthetic demo dataset, and a cleaned-up codebase. See [Contributors](#contributors).
+Archer is a news intelligence application that organizes incoming articles into related stories and events. It combines natural language processing, vector similarity search, and entity-based relationships to turn individual articles into structured, explorable timelines.
 
-<!-- Add a screenshot of the entity graph here: ![Archer entity graph](docs/graph.png) -->
-<!-- Add live demo links here once confirmed: frontend (Vercel) and API (Render) -->
+Originally built in two days (28–29 March 2026) by a team of four for the **ET Gen AI Hackathon**, Archer was subsequently continued and reworked. Post-hackathon work includes a smaller CPU-only Docker image, content-hash deduplication, explicit story and event keys, a synthetic demo dataset, and deployment of the frontend and backend.
+
+**Live frontend:** https://archer-drab.vercel.app
 
 ## Overview
 
-Traditional news applications present articles as isolated pieces of content. Archer takes a different approach: it attempts to connect related coverage and organize it into a broader narrative.
+Archer organizes coverage at three levels:
 
-The application uses three levels of organization:
-
-- **Stories:** The broader subject or developing narrative.
+- **Stories:** A broader subject or developing narrative.
 - **Events:** Individual developments within a story.
-- **Articles:** Source content associated with each event.
+- **Articles:** Source content associated with an event. Article text is stored as one or more chunks.
 
-Users can explore story relationships through an interactive entity graph, follow event timelines, and inspect the original source articles.
+Users can explore story, entity, and event associations through an interactive graph, follow event timelines, and inspect associated source articles.
 
 ## Features
 
-- **Story and event grouping:** Groups related articles into events and stories using vector similarity and entity overlap when no explicit keys are supplied, or deterministically using `story_key` and `event_key` (see [Deterministic Story and Event Assignment](#deterministic-story-and-event-assignment)). Clustering quality has not been measured.
-- **Semantic similarity:** Uses 384-dimensional MiniLM embeddings and Pinecone similarity search to identify related content.
+- **Story and event grouping:** Uses vector similarity and entity overlap when explicit keys are not supplied. `story_key` and `event_key` support deterministic assignment. Clustering quality for keyless ingestion has not been measured.
+- **Semantic similarity:** Uses 384-dimensional MiniLM embeddings and Pinecone similarity search.
 - **Named entity recognition:** Extracts people, organizations, locations, products, and events using spaCy.
 - **Sentiment analysis:** Performs lightweight keyword-based sentiment classification.
-- **Duplicate detection:** Uses normalized SHA-256 content hashes and text comparison to avoid duplicate persistence.
-- **Source attribution:** Retains article titles, publishers, publication dates, and source URLs.
-- **Interactive knowledge graph:** Visualizes relationships between stories, entities, and events.
-- **Timeline exploration:** Presents events chronologically with access to their associated articles.
+- **Duplicate detection:** Uses normalized SHA-256 content hashes and text comparison to avoid repeated persistence.
+- **Source attribution:** Stores article titles, publishers, publication dates, and source URLs when supplied.
+- **Interactive graph and timelines:** Visualizes story/entity/event associations and presents events chronologically with their associated articles.
 
 ## Architecture
 
-Archer uses a React frontend, a Go backend, and a Python NLP service.
+Archer has a React frontend, a Go API, and a Python NLP service. The Go API communicates with MongoDB Atlas and Pinecone, and calls the Python service for embeddings and named-entity extraction.
 
 ```text
                  React Frontend
@@ -49,6 +47,8 @@ Archer uses a React frontend, a Go backend, and a Python NLP service.
                                   +-- MiniLM
                                   +-- spaCy NER
 ```
+
+The current Render deployment runs the Go API and Python service in one Docker container. The Python service listens on an internal port; the Go API is exposed publicly.
 
 ### Technology Stack
 
@@ -70,60 +70,54 @@ Archer uses a React frontend, a Go backend, and a Python NLP service.
 
 ## Data Model
 
-Archer uses three primary data models.
-
 ### Story
 
-Represents a broader news narrative.
-
-Important fields: `story_id`, `story_key`, `title`, `category_id`, `entities`, `created_at`, `updated_at`.
+A broader news narrative. Important fields: `story_id`, `story_key`, `title`, `category_id`, `entities`, `created_at`, `updated_at`.
 
 ### Event
 
-Represents an individual development within a story.
-
-Important fields: `event_id`, `event_key`, `story_id`, `summary`, `entities`, `sentiment`, `timestamp`.
+An individual development within a story. Important fields: `event_id`, `event_key`, `story_id`, `summary`, `entities`, `sentiment`, `timestamp`.
 
 ### Chunk
 
-Represents an article or an individual text segment extracted from an article.
-
-Important fields: `chunk_id`, `event_id`, `content_hash`, `text`, `summary`, `entities`, `sentiment`, `embedding_id`, `title`, `publisher`, `source_url`, `published_at`.
+A segment of article text. Longer articles are divided into multiple chunks. Important fields: `chunk_id`, `event_id`, `content_hash`, `text`, `summary`, `entities`, `sentiment`, `embedding_id`, `title`, `publisher`, `source_url`, `published_at`.
 
 ## Ingestion Pipeline
 
-Articles enter the application through the Go ingestion API.
+Articles enter through the Go ingestion API.
 
-1. **Article processing:** Incoming text is divided into chunks of up to 80 words.
-2. **NLP processing:** The Python service extracts named entities using spaCy, and the pipeline performs keyword-based sentiment classification.
-3. **Embedding generation:** Sentence Transformers generates a 384-dimensional embedding using `all-MiniLM-L6-v2`.
-4. **Duplicate detection:** Archer calculates a normalized SHA-256 hash and checks existing MongoDB chunks.
-5. **Vector persistence:** New embeddings are stored in Pinecone.
-6. **Event assignment:** Articles are associated with existing or new events using vector similarity, or an explicit event identifier.
-7. **Story assignment:** Events are associated with existing or new stories using entity overlap, similarity, or an explicit story identifier.
-8. **Aggregation:** Event summaries, entities, and sentiment are updated as additional articles are associated with an event.
+1. **Chunking:** Article text is divided into chunks of up to 80 words.
+2. **Text analysis:** Python spaCy extracts named entities. Go code performs keyword-based sentiment classification and creates a text-derived summary using the first 100 bytes of each chunk.
+3. **Embedding generation:** In online mode, Sentence Transformers and `all-MiniLM-L6-v2` generate a 384-dimensional embedding.
+4. **Duplicate check:** Archer calculates a normalized SHA-256 hash and checks existing MongoDB chunks. A duplicate chunk is skipped.
+5. **Vector storage and retrieval:** For a new chunk, its embedding is stored in Pinecone and used to find similar chunks.
+6. **Story assignment:** The pipeline selects an existing story or creates one. An explicit `story_key` takes priority; otherwise, vector candidates and entity overlap are used.
+7. **Event assignment:** The chunk is assigned to an event within the selected story. An explicit `event_key` takes priority; otherwise, vector similarity is used.
+8. **Aggregation:** The event and story are updated with the new chunk's entities, summary, sentiment, and metadata.
+
+The current implementation requests an embedding during initial chunk processing and requests it again when persisting a new chunk's vector. This redundant inference is a known optimization opportunity.
 
 ### Deterministic Story and Event Assignment
 
-Archer supports two explicit ingestion identifiers:
+- `story_key` identifies the story cluster.
+- `event_key` identifies an individual event within that story.
 
-- `story_key`: Identifies the story cluster an article belongs to.
-- `event_key`: Identifies the individual event within that story.
+Both keys must be supplied together or omitted together. When present, they take priority over similarity-based matching. A new `story_key` creates a story; a new `event_key` creates an event within that story. Without explicit keys, heuristic similarity and entity-overlap matching is used.
 
-When supplied together, these identifiers take priority over similarity-based matching. Both must be supplied together or omitted together. For requests without explicit identifiers, the similarity and entity-overlap matching logic is used.
-
-**The bundled demo dataset is ingested with explicit keys.** Its story and event grouping is therefore predetermined by those keys. The demo shows storage, entity extraction, the graph, and timelines. It does not demonstrate clustering accuracy.
+**The bundled demo dataset is ingested with explicit keys.** Its story and event grouping is predetermined by those keys. The demo demonstrates ingestion, entity extraction, storage, graph rendering, and timelines; it does not demonstrate clustering accuracy.
 
 ## API Reference
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/` | API health/status |
+| GET | `/` | API health check |
 | POST | `/ingest` | Ingest an article |
 | GET | `/stories` | Retrieve all stories |
 | GET | `/story/:id` | Retrieve a story with its events and chunks |
 
 ### Example: Article Ingestion
+
+This is a synthetic example; the source URL is illustrative.
 
 ```http
 POST /ingest
@@ -146,73 +140,69 @@ Content-Type: application/json
 
 ## Demo Dataset
 
-Archer includes a synthetic demonstration dataset (`scripts/seed_data.json`) covering eight domains: Corporate Governance, Markets & Finance, Tech & AI, Global Geopolitics, Climate & Energy, Biotech & Health, Consumer Trends, and Media & Entertainment.
+The synthetic dataset in `scripts/seed_data.json` covers eight domains: Corporate Governance, Markets & Finance, Tech & AI, Global Geopolitics, Climate & Energy, Biotech & Health, Consumer Trends, and Media & Entertainment.
 
-Each domain contains one story with six events and one article per event: **8 stories, 48 events, 48 articles**.
+Each domain contains one story with six events and one article per event: **8 stories, 48 events, and 48 articles**. Each demo article fits within the 80-word chunk limit, so this dataset produces 48 article chunks.
 
-The dataset uses fictional organizations, publishers, and events. Source URLs point to `example.com`. These are not live news reports or independently verified reporting. `scripts/seed_demo_data.py` submits the dataset through `POST /ingest`.
+The dataset uses fictional organizations, publishers, and events. Source URLs point to `example.com`; these are not live news reports or independently verified reporting. `scripts/seed_demo_data.py` submits the dataset through `POST /ingest` with explicit story and event keys.
 
 ## Local Development
 
 ### Prerequisites
 
-- Go 1.25.8 or compatible toolchain
-- Python 3.11
 - Docker
-- Node.js and npm
-- MongoDB Atlas account
-- Pinecone account and a compatible index (384 dimensions)
+- Node.js 22 and npm
+- MongoDB Atlas account and a database URI
+- Pinecone account and an index configured for 384-dimensional vectors
 
-### Environment Variables
+Go 1.25.8 and Python 3.11 are needed only when running backend components outside the provided Docker image.
 
-Copy `.env.example` to `.env` in the repository root and fill in the values:
+### Configure environment variables
 
-```env
-MONGO_URI=<mongodb-atlas-connection-string>
-PINECONE_API_KEY=<pinecone-api-key>
-PINECONE_INDEX_HOST=<pinecone-index-host>
-EMBEDDING_MODE=online
-FRONTEND_ORIGIN=http://localhost:5173
+Copy the template and fill in your own values:
+
+```bash
+cp .env.example .env
 ```
 
-Optional (the startup script uses these defaults):
+At minimum, configure `MONGO_URI`, `PINECONE_API_KEY`, `PINECONE_INDEX_HOST`, `EMBEDDING_MODE=online`, `FRONTEND_ORIGIN=http://localhost:5173`, and `VITE_API_BASE_URL=http://localhost:8080`.
 
-```env
-EMBEDDING_INTERNAL_PORT=8000
-EMBEDDING_SERVICE_URL=http://127.0.0.1:8000
-```
+The values in `.env.example` are placeholders. Replace them with your own service credentials and endpoints. Never commit a populated `.env` file.
 
-Never commit `.env` files or expose database credentials and API keys.
+### Run the backend
 
-### Run the Backend
+From the repository root:
 
 ```bash
 docker build -t archer-backend ./backend
 docker run --rm -p 8080:8080 --env-file .env archer-backend
 ```
 
-The container starts the Go API on port `8080` (or the port supplied by the platform) and the Python FastAPI service on internal port `8000`. The CPU-only PyTorch build keeps the image around 580 MB (down from about 3.3 GB).
+The container starts the Go API on port 8080 by default and the Python FastAPI service on internal port 8000. Set `EMBEDDING_MODE=online` explicitly: the Docker startup script otherwise defaults to `precomputed`.
 
-### Embedding Modes
+### Embedding modes
 
-**Online mode** (`EMBEDDING_MODE=online`): loads `all-MiniLM-L6-v2` and generates embeddings dynamically. Supports arbitrary article text.
+**Online mode** (`EMBEDDING_MODE=online`) loads `all-MiniLM-L6-v2` and generates embeddings dynamically. It supports arbitrary article text, but requires the model to load in the running container and uses more memory than precomputed lookup.
 
-**Precomputed mode** (`EMBEDDING_MODE=precomputed`): loads embeddings from a JSON cache. Only text present in the cache can be embedded; anything else returns HTTP 404. The Docker startup script defaults to this mode unless overridden.
+**Precomputed mode** (`EMBEDDING_MODE=precomputed`) loads embeddings from `backend/embedding-service/precomputed_embeddings.json`. The checked-in cache contains 24 entries. Only text whose normalized form exists in the cache can be embedded; other text receives HTTP 404 from the internal embedding service. This is an optional constrained alternative, not the mode used by the current Render deployment.
 
-### Seed the Demo Dataset
+### Seed the demo dataset
 
-With the backend running in online mode:
+With the backend running:
 
 ```bash
-python scripts/seed_demo_data.py
+python3 scripts/seed_demo_data.py --api-url http://localhost:8080 --dry-run
+python3 scripts/seed_demo_data.py --api-url http://localhost:8080
 ```
 
-### Run the Frontend
+The first command validates the dataset without sending requests. The second submits all 48 demo articles. Use `--category cat-tech` to submit one category.
 
-Set `VITE_API_BASE_URL` (for example `http://localhost:8080`) in `.env.local`, then:
+### Run the frontend
+
+Set `VITE_API_BASE_URL=http://localhost:8080` in the root `.env` file, then run:
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
@@ -225,31 +215,43 @@ npm run lint
 
 ### Tests and CI
 
+Run the backend build and tests:
+
 ```bash
 cd backend
 go build ./...
 go test ./...
 ```
 
-The tests (`backend/internal/processing/pipeline_test.go`) are unit tests for the pure pipeline helpers: event assignment, entity overlap, entity/summary/sentiment merging, and content hashing. They pass as of 7 December 2026. There are no integration tests. GitHub Actions (`.github/workflows/ci.yml`) runs the Go build and tests and the frontend build on every push.
+The current Go tests are unit tests for pipeline helpers, including event assignment, entity overlap, entity/summary/sentiment merging, and content hashing. There are no integration tests. GitHub Actions (`.github/workflows/ci.yml`) runs the Go build and tests and the frontend production build on pushes and pull requests. The workflow does not currently run the frontend linter.
 
 ## Deployment
 
-### Deployment Model
-
-The Render free tier cannot run the PyTorch/MiniLM NLP service in online mode. The demo dataset was therefore ingested locally in online mode (spaCy entities and MiniLM embeddings generated on a laptop) into the same MongoDB Atlas database and Pinecone index that the deployed API reads from. The deployed instance serves that data. Its precomputed mode only embeds the 24 cached texts, so ingesting arbitrary new articles on the deployed instance is not supported. To ingest your own text, run the stack locally with `EMBEDDING_MODE=online`.
+The current deployment uses a Vercel frontend and a single Render Docker service for the Go API and Python embedding/NER service.
 
 ### Backend — Render
 
-The Docker-based backend runs the Go API and the Python NLP service in the same container. Configure these variables in Render: `MONGO_URI`, `PINECONE_API_KEY`, `PINECONE_INDEX_HOST`, `EMBEDDING_MODE`, `FRONTEND_ORIGIN`.
+The deployed Render service uses **`EMBEDDING_MODE=online`**. The Python service loads MiniLM in the container and generates embeddings dynamically for incoming article text. The deployment is therefore not restricted to the 24 texts in the checked-in precomputed cache.
+
+Configure these variables in the Render service:
+
+| Variable | Purpose |
+|---|---|
+| `MONGO_URI` | MongoDB Atlas connection string |
+| `PINECONE_API_KEY` | Pinecone API key |
+| `PINECONE_INDEX_HOST` | Index host URL copied from the Pinecone console |
+| `EMBEDDING_MODE` | Set to `online` |
+| `FRONTEND_ORIGIN` | Exact Vercel frontend origin allowed by CORS |
+| `EMBEDDING_INTERNAL_PORT` | Internal Python service port; defaults to 8000 |
+| `EMBEDDING_SERVICE_URL` | Internal Python service URL; defaults to `http://127.0.0.1:8000` |
+
+The current `render.yaml` declares the database, Pinecone, CORS, and internal service variables, but does not declare `EMBEDDING_MODE`. Set `EMBEDDING_MODE=online` in the Render dashboard and verify it remains set after Blueprint changes or service recreation. The startup script defaults to `precomputed` when this variable is absent.
+
+The Go API health check is available at `/`; the Render Blueprint uses this path.
 
 ### Frontend — Vercel
 
-```env
-VITE_API_BASE_URL=https://<your-render-service>.onrender.com
-```
-
-Redeploy the frontend after changing environment variables.
+The frontend is deployed at https://archer-drab.vercel.app. Set `VITE_API_BASE_URL` in the Vercel project environment variables to the base HTTPS URL of the Render backend service. Do not append an API route such as `/stories`. Redeploy the frontend after changing environment variables.
 
 ## Current Limitations
 
@@ -257,13 +259,14 @@ Archer is a working prototype, not a production-ready news intelligence service.
 
 - The demonstration dataset is synthetic and its grouping is key-driven; there is no live news-provider integration.
 - Clustering quality on keyless ingestion has not been measured.
-- Summary generation uses a text-derived prefix rather than an LLM-generated summary.
+- Summary generation uses the first 100 bytes of chunk text rather than an LLM-generated summary.
 - Sentiment classification is keyword-based and should not be treated as authoritative.
 - spaCy NER can produce false positives and miss relevant entities.
 - Similarity-based story and event matching is heuristic when explicit identifiers are not supplied.
 - The ingestion endpoint has no authentication or rate limiting. CORS configuration is not a substitute.
 - Duplicate detection prevents repeated persistence in sequential ingestion, but concurrency-safe idempotency has not been established.
 - Writes across MongoDB and Pinecone are not transactional.
+- The current ingestion path requests an embedding twice for each new chunk; this should be reduced to one request.
 
 ## Security Notes
 
@@ -274,7 +277,7 @@ Archer is a working prototype, not a production-ready news intelligence service.
 
 ## Contributors
 
-Built at the ET Gen AI Hackathon (March 2026). Roles are taken from the commit history.
+Built at the ET Gen AI Hackathon (March 2026). Roles are summarized from the repository's commit history.
 
 | Contributor | Contribution |
 |---|---|
@@ -285,4 +288,4 @@ Built at the ET Gen AI Hackathon (March 2026). Roles are taken from the commit h
 
 ## License
 
-No license is currently included in the repository. All rights are reserved unless a license is added explicitly.
+No license file is currently included in the repository.
