@@ -93,7 +93,7 @@ Articles enter through the Go ingestion API.
 5. **Vector storage and retrieval:** For a new chunk, its embedding is stored in Pinecone and used to find similar chunks.
 6. **Story assignment:** The pipeline selects an existing story or creates one. An explicit `story_key` takes priority; otherwise, vector candidates and entity overlap are used.
 7. **Event assignment:** The chunk is assigned to an event within the selected story. An explicit `event_key` takes priority; otherwise, vector similarity is used.
-8. **Aggregation:** The event and story are updated with the new chunk's entities, summary, sentiment, and metadata.
+8. **Aggregation:** The event aggregates the new chunk's summary, entities, and sentiment. The story's entity list and available story metadata are updated separately.
 
 The current implementation requests an embedding during initial chunk processing and requests it again when persisting a new chunk's vector. This redundant inference is a known optimization opportunity.
 
