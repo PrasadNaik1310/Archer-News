@@ -1,8 +1,29 @@
 .git
 .gitignore
+
+# Environment files and secrets
 .env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+
+# Local binaries and build output
 server
+server.exe
+cleanup-tech-pilot
+*.exe
+*.test
+*.out
+
+# Logs and temporary files
 *.log
 tmp/
+
+# Python caches and virtual environments
 __pycache__/
-embedding-service/__pycache__/
+*.py[cod]
+.venv/
+venv/

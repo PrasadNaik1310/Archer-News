@@ -1,8 +1,16 @@
+# Python caches and bytecode
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 *.pyd
+
+# Local environments and secrets
 .env
+.env.*
 .venv/
+venv/
+*.pem
+*.key
+
+# Git metadata
 .git
 .gitignore
