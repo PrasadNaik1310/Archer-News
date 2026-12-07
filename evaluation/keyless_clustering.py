@@ -78,9 +78,11 @@ def overlap(a, b):
 
 def cluster_order(articles, vectors, order):
     docs = {a["article_id"]: a for a in articles}
-    article_story, article_event = {}, {}
+    article_event = {}
     story_entities, event_entities, event_story = {}, {}, {}
     processed = []
+    event_reassignment_count = 0
+    previously_attached_articles_moved = 0
     for idx in order:
         article = articles[idx]
         aid = article["article_id"]
@@ -124,16 +126,31 @@ def cluster_order(articles, vectors, order):
             event_story[event_id] = chosen_story
         else:
             # The pipeline updates the reused event with the newly selected story.
+            if event_story[event_id] != chosen_story:
+                event_reassignment_count += 1
+                previously_attached_articles_moved += sum(
+                    prior_event_id == event_id
+                    for prior_event_id in article_event.values()
+                )
             event_story[event_id] = chosen_story
         event_entities[event_id] = list(dict.fromkeys(event_entities[event_id] + entities))
         story_entities.setdefault(chosen_story, [])
         story_entities[chosen_story] = list(dict.fromkeys(story_entities[chosen_story] + entities))
-        article_story[aid] = chosen_story
         article_event[aid] = event_id
         processed.append(idx)
-    # Event IDs are represented as final story+event clusters. The real API
-    # stores one story ID on each event; attached chunks follow that event.
-    return article_story, article_event
+    diagnostics = {
+        "event_reassignment_count": event_reassignment_count,
+        "previously_attached_articles_moved": previously_attached_articles_moved,
+    }
+    return resolve_final_story_ids(article_event, event_story), article_event, diagnostics
+
+
+def resolve_final_story_ids(article_event, event_story):
+    """Resolve each article through its event's final story assignment."""
+    return {
+        article_id: event_story[event_id]
+        for article_id, event_id in article_event.items()
+    }
 
 
 def comb2(n):
@@ -209,13 +226,14 @@ def main():
     runs = []
     normal_outputs = []
     for run in range(3):
-        story, event = cluster_order(articles, vectors, order)
+        story, event, diagnostics = cluster_order(articles, vectors, order)
         normal_outputs.append((story, event))
         runs.append({"run": run + 1, "story": pairwise(gold_story, story),
                      "event": pairwise(gold_event, event),
                      "story_ari": ari(gold_story, story), "event_ari": ari(gold_event, event),
                      "story_bcubed": bcubed(gold_story, story),
                      "event_bcubed": bcubed(gold_event, event),
+                     **diagnostics,
                      "story_errors": cluster_errors(gold_story, story),
                      "event_errors": cluster_errors(gold_event, event)})
     shuffled = []
@@ -224,15 +242,20 @@ def main():
         rng = random.Random(seed)
         shuffled_order = list(order)
         rng.shuffle(shuffled_order)
-        story, event = cluster_order(articles, vectors, shuffled_order)
+        story, event, diagnostics = cluster_order(articles, vectors, shuffled_order)
         shuffled_outputs.append((story, event))
         shuffled.append({"seed": seed, "story": pairwise(gold_story, story),
                          "event": pairwise(gold_event, event),
                          "story_ari": ari(gold_story, story), "event_ari": ari(gold_event, event),
+                         "story_bcubed": bcubed(gold_story, story),
+                         "event_bcubed": bcubed(gold_event, event),
                          "story_errors": cluster_errors(gold_story, story),
-                         "event_errors": cluster_errors(gold_event, event)})
+                         "event_errors": cluster_errors(gold_event, event),
+                         **diagnostics,
+                         })
     output = {
         "setup": "heuristic replay; TF-IDF cosine and regex entity extraction simulated",
+        "story_resolution": "final story IDs projected through article_event and event_story",
         "dataset_articles": len(articles), "story_count": len(set(gold_story.values())),
         "event_count": len(set(gold_event.values())),
         "dataset_sha256": hashlib.sha256((DATA / "article_payloads.json").read_bytes()).hexdigest(),

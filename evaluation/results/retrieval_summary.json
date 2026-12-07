@@ -1,5 +1,10 @@
 {
   "setup": "local TF-IDF cosine baseline; MiniLM and Pinecone not used",
+  "metric_scopes": {
+    "macro_all": "same-story relevance; same-event and sibling-event documents count",
+    "by_query_kind.same_event": "same-story relevance; same-event and sibling-event documents count",
+    "strict_same_event_relevance_event_queries": "only same-event documents count"
+  },
   "documents": 160,
   "queries": 50,
   "macro_all": {
@@ -18,7 +23,22 @@
       "recall@10": 0.6533333333333333,
       "precision@5": 1.0,
       "mrr": 1.0,
-      "ndcg@10": 0.9964219755552524
+      "ndcg@10": 0.9964219755552524,
+      "same_story_relevance": {
+        "same_story_recall@1": 0.06666666666666667,
+        "same_story_recall@5": 0.3333333333333333,
+        "same_story_recall@10": 0.6533333333333333,
+        "same_story_precision@5": 1.0,
+        "same_story_mrr": 1.0,
+        "same_story_ndcg@10": 0.9964219755552524
+      },
+      "strict_same_event_relevance": {
+        "event_recall@1": 0.3333333333333333,
+        "event_recall@5": 1.0,
+        "event_recall@10": 1.0,
+        "event_precision@5": 0.6,
+        "event_mrr": 1.0
+      }
     },
     "same_story": {
       "count": 10,
@@ -27,7 +47,30 @@
       "recall@10": 0.625,
       "precision@5": 1.0,
       "mrr": 1.0,
-      "ndcg@10": 1.0
+      "ndcg@10": 1.0,
+      "same_story_relevance": {
+        "same_story_recall@1": 0.0625,
+        "same_story_recall@5": 0.3125,
+        "same_story_recall@10": 0.625,
+        "same_story_precision@5": 1.0,
+        "same_story_mrr": 1.0,
+        "same_story_ndcg@10": 1.0
+      }
     }
+  },
+  "same_story_relevance_all_queries": {
+    "same_story_recall@1": 0.06583333333333333,
+    "same_story_recall@5": 0.32916666666666666,
+    "same_story_recall@10": 0.6476666666666666,
+    "same_story_precision@5": 1.0,
+    "same_story_mrr": 1.0,
+    "same_story_ndcg@10": 0.9971375804442019
+  },
+  "strict_same_event_relevance_event_queries": {
+    "event_recall@1": 0.3333333333333333,
+    "event_recall@5": 1.0,
+    "event_recall@10": 1.0,
+    "event_precision@5": 0.6,
+    "event_mrr": 1.0
   }
 }

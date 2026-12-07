@@ -29,9 +29,11 @@ MiniLM runtime and isolated ingestion performance were not evaluated.
 | Event clustering | Incorrectly merged / split gold clusters | 0 / 1 | 41 predicted event clusters, original order |
 | Order sensitivity | Shuffled story F1 mean (range) | 0.904348 (0.855072–0.979592) | Three deterministic shuffles; simulated adapters |
 | Order sensitivity | Original-to-shuffled partition agreement, story / event F1 | 0.777509 / 0.985026 | Mean across three seeded shuffles |
-| Retrieval | Recall@5 | 0.329167 | 50 queries; TF-IDF cosine, not MiniLM/Pinecone |
-| Retrieval | Recall@1 / Recall@10 | 0.065833 / 0.647667 | Same lexical baseline |
-| Retrieval | Precision@5 / MRR / nDCG@10 | 1.000000 / 1.000000 / 0.997138 | Same lexical baseline; graded relevance |
+| Story retrieval | Same-story Recall@5 | 0.329167 | 50 queries; TF-IDF cosine, not MiniLM/Pinecone |
+| Story retrieval | Same-story Precision@5 / MRR / nDCG@10 | 1.000000 / 1.000000 / 0.997138 | Graded event queries plus story queries; same-story docs count relevant |
+| Story retrieval | Same-story Recall@1 / Recall@10 | 0.065833 / 0.647667 | Same lexical baseline and relevance definition |
+| Strict event retrieval | Event Recall@1 / @5 / @10 | 0.333333 / 1.000000 / 1.000000 | 40 event queries; only same-event docs count relevant |
+| Strict event retrieval | Event Precision@5 / MRR | 0.600000 / 1.000000 | Same-event docs only; other events in same story are irrelevant |
 | Duplicate detection | TP / FP / TN / FN | 4 / 0 / 2 / 2 | Eight labeled variants; hash behavior check |
 | Duplicate detection | Precision / recall / F1 | 1.000000 / 0.666667 / 0.800000 | Lowercase + whitespace collapse + SHA-256 |
 | Embedding service | p95 / throughput / peak RSS | Not evaluated | Python model dependencies absent; no weights downloaded |
@@ -40,11 +42,12 @@ MiniLM runtime and isolated ingestion performance were not evaluated.
 | Frontend | Production build | Passed | Offline npm install; JS 486.45 kB (155.64 kB gzip) |
 
 For event queries, same-event documents receive relevance grade 3 and other
-documents in the same story grade 1. Recall treats both grades as relevant,
-while nDCG uses the grade. Thus Recall@5 measures coverage of the same-story
-relevant pool, not just three same-event reports. Precision and MRR use the
-same relevance definition. Do not compare these lexical scores with a MiniLM
-result.
+documents in the same story grade 1 for the retained graded metrics. The
+reported same-story Precision@5 and MRR treat both grades as relevant; same-
+story Recall@k measures coverage of that full pool. nDCG uses the grades.
+Separate strict event metrics count only grade-3 same-event documents as
+relevant; same-story sibling events count as irrelevant for event Precision@5,
+Recall@k, and MRR. Do not compare these lexical scores with a MiniLM result.
 
 ## C. Methodology
 
@@ -79,6 +82,14 @@ for shuffled runs versus 0.759124 in original order. Predicted story
 partitions' pairwise F1 agreement with the original averaged 0.777509; event
 partition agreement averaged 0.985026.
 
+Final story labels are resolved through each article's event ID and that
+event's final story assignment, matching the application relationship where
+all chunks attached to an event follow the event's current StoryID. This corpus
+produced zero event StoryID reassignments in the three original-order and three
+shuffled runs, so the recalculated aggregate story metrics are unchanged. A
+regression test explicitly exercises a reassignment and verifies that earlier
+articles follow the event into its final story.
+
 Pairwise metrics count article pairs assigned to the same cluster. ARI adjusts
 for chance. B-cubed averages per-article precision and recall. A predicted
 cluster is an incorrect merge if it contains more than one gold cluster; a gold
@@ -91,7 +102,11 @@ all-MiniLM-L6-v2. It covers 40 event queries and 10 story queries. Same-event
 documents receive grade 3, other documents in the same story grade 1; story
 queries treat all remaining documents in their story as relevant. The source
 article is excluded from its same-event query. Results are macro-averaged;
-nDCG uses graded relevance.
+nDCG uses graded relevance. Retained metrics use same-story relevance (both
+grades count); additional strict event metrics count only grade-3 documents.
+Consequently strict event Precision@5 is 0.600000 while same-story
+Precision@5 is 1.000000; their MRR values are both 1.000000 because the top
+rank is a same-event result for these queries.
 
 ### Duplicate behavior
 
@@ -172,6 +187,7 @@ python3 evaluation/generate_dataset.py
 python3 evaluation/keyless_clustering.py > evaluation/results/clustering.json
 python3 evaluation/retrieval_baseline.py
 python3 evaluation/deduplication.py
+python3 -m unittest discover -s evaluation -p 'test_*.py' -v
 
 cd backend
 GOCACHE=/tmp/archer-evaluation-go-cache go test ./...
@@ -208,4 +224,5 @@ These bullets describe the simulation and must retain those caveats.
   cases: precision 1.000000, recall 0.666667, and F1 0.800000; it missed
   punctuation and minor-rewrite variants.
 - Built a local lexical retrieval baseline with 50 queries over 160 synthetic
-  reports; TF-IDF Recall@5 was 0.329167, not a MiniLM result.
+  reports; same-story TF-IDF Recall@5 was 0.329167 and strict same-event
+  Precision@5 was 0.600000, not a MiniLM result.

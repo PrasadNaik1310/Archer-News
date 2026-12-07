@@ -47,6 +47,19 @@ predicted same-cluster pairs between the original order and each shuffled order.
 python3 evaluation/retrieval_baseline.py
 ```
 
+The output retains graded same-story relevance metrics and separately reports
+strict event-query metrics where only same-event documents count as relevant.
+Precision@5 and MRR are named under their relevance scope in the result JSON.
+
+## Replay regression test
+
+```sh
+python3 -m unittest discover -s evaluation -p 'test_*.py' -v
+```
+
+This guards final story projection: all earlier reports attached to an event
+must resolve to the event's final StoryID if that event is reassigned.
+
 This evaluates 50 labeled queries over the 160 article bodies using local
 TF-IDF cosine. Same-event queries grade same-event documents highest and other
 documents in the same story as lower relevance; story queries treat all other
